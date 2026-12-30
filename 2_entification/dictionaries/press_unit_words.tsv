@@ -1,0 +1,5 @@
+# 출판부 표기(R4.6에서 기관 낱말보다 먼저 확인함)
+대학교출판	contains
+대학출판	contains
+출판부	suffix
+출판문화원	suffix
