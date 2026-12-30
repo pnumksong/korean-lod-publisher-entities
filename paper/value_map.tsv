@@ -1,0 +1,187 @@
+id	place	value	counted	kind	python	python_script	sparql	sparql_query	note
+1	국문 초록	329,613권	도서	값	tables_1_4.txt > 표 1 > 대상 도서	4_analysis_results/python/tables_1_4.py	T1-1	4_analysis_results/sparql/stage_queries.rq	
+3	영문 초록	329,613	도서	값	tables_1_4.txt > 표 1 > 대상 도서	4_analysis_results/python/tables_1_4.py	T1-1	4_analysis_results/sparql/stage_queries.rq	1번과 같은 수
+5	서론 > 연구의 배경과 목적 > 문단 1	10개	표기	값	case_counts.txt > 연구의 배경과 목적: 978-89-992 도서의 발행처 표기	paper/case_counts.py			개별 사례: 제외하기 전의 도서 333,009권에서 집계함
+10	서론 > 연구의 배경과 목적 > 문단 4	329,613권	도서	값	tables_1_4.txt > 표 1 > 대상 도서	4_analysis_results/python/tables_1_4.py	T1-1	4_analysis_results/sparql/stage_queries.rq	
+22	이론적 배경 > 국내 출판사 정보 관리 현황 > 문단 3	38,718건	전거	값	case_counts.txt > 국내 출판사 정보 관리 현황: 출판기관 전거	paper/case_counts.py			원자료: 단체명 전거에서 dc:type 값이 출판, 출판기관, 출판사인 레코드(공백과 마침표를 제거하고 비교함)
+23	이론적 배경 > 국내 출판사 정보 관리 현황 > 문단 3	65건	전거	값	case_counts.txt > 국내 출판사 정보 관리 현황: 이전 단체가 기록된 것	paper/case_counts.py			원자료: 단체명 전거
+24	이론적 배경 > 국내 출판사 정보 관리 현황 > 문단 3	97건	전거	값	case_counts.txt > 국내 출판사 정보 관리 현황: 이후 단체가 기록된 것(원자료)	paper/case_counts.py			원자료: 단체명 전거(org_table.tsv의 n_later 열은 값이 모두 0이므로 사용하지 않음)
+38	연구 방법 > 데이터 수집 및 정제 > 문단 1	156,214건	전거	값	case_counts.txt > 데이터 수집 및 정제: 전거 레코드	paper/case_counts.py			원자료: 단체명 전거
+39	연구 방법 > 데이터 수집 및 정제 > 문단 1	153,274건	등록	값	case_counts.txt > 데이터 수집 및 정제: 출판사 인허가 레코드	paper/case_counts.py			원자료: 출판사 등록정보
+42	연구 방법 > 데이터 수집 및 정제 > 문단 2	333,009권	도서	값	case_counts.txt > 데이터 수집 및 정제: 한국문학(KDC 810) 도서	paper/case_counts.py			제외하기 전의 도서는 저장소에 적재하지 않음
+43	연구 방법 > 데이터 수집 및 정제 > 문단 2	3,396권	도서	값	case_counts.txt > 데이터 수집 및 정제: 제외	paper/case_counts.py			제외 여부는 03_domestic_filter.py가 판정함
+44	연구 방법 > 데이터 수집 및 정제 > 문단 2	329,613권	도서	값	tables_1_4.txt > 표 1 > 대상 도서	4_analysis_results/python/tables_1_4.py	T1-1	4_analysis_results/sparql/stage_queries.rq	
+51	연구 방법 > 데이터 수집 및 정제 > 문단 2	1,991권	도서	값	case_counts.txt > 데이터 수집 및 정제: 국외 ISBN만 있어 제외	paper/case_counts.py			자릿수와 검사 숫자가 맞는 ISBN만 유효한 번호로 처리함(검사 숫자를 확인하지 않고 집계하면 1,997)
+52	연구 방법 > 데이터 수집 및 정제 > 문단 2	1,405권	도서	값	case_counts.txt > 데이터 수집 및 정제: ISBN이 없고 발행지가 외국	paper/case_counts.py			유효한 ISBN이 없는 도서(검사 숫자를 확인하지 않고 집계하면 1,399)
+58	연구 방법 > 출판사 개체화 > 표기 정규화 > 문단 1	1	기준값	값	2_entification/steps > SHORT_LAT = re.compile(r'[A-Za-z]{1	2_entification/run.py			기준값: 로마자 1 ~ 2자만 분리되는 값은 분해하지 않음
+59	연구 방법 > 출판사 개체화 > 표기 정규화 > 문단 1	2	기준값	값	2_entification/steps > SHORT_LAT = re.compile(r'[A-Za-z]{1,2}	2_entification/run.py			기준값: 58번과 같은 위치
+61	연구 방법 > 출판사 개체화 > 단체명 전거 및 출판사 등록정보 대조 > 문단 1	1건	후보	0인지 확인	case_counts.txt > 출판사 개체화: 전거가 1건이 아닌데 부여로 기재된 후보	paper/case_counts.py			전거를 부여한 후보 11,412개의 전거가 모두 1건이므로 어긋나는 후보가 0
+62	연구 방법 > 출판사 개체화 > 단체명 전거 및 출판사 등록정보 대조 > 문단 1	2건	후보	0인지 확인	case_counts.txt > 출판사 개체화: 전거가 1건이 아닌데 부여로 기재된 후보	paper/case_counts.py			전거를 부여한 후보 11,412개의 전거가 모두 1건이므로 어긋나는 후보가 0
+63	연구 방법 > 출판사 개체화 > 단체명 전거 및 출판사 등록정보 대조 > 문단 1	1곳	기준값	값	2_entification/steps > if len(ps) == 1	2_entification/run.py			기준값: 발행처 값이 1개인 도서의 발행자번호만 regs_solo에 포함함
+64	연구 방법 > 출판사 개체화 > 단체명 전거 및 출판사 등록정보 대조 > 문단 2	1건	기준값	값	2_entification/steps > pick_ = ok_[0] if len(ok_) == 1	2_entification/run.py			기준값: 맞는 등록이 2건 이상이면 시군구까지 맞는 등록, 겹치는 기간이 가장 긴 등록의 순서로 1건을 선택함(등록을 결정한 번호 13,871개 = 맞는 등록이 1건 11,808 + 시군구로 선택 477 + 기간으로 선택 1,586)
+65	연구 방법 > 출판사 개체화 > 단체명 전거 및 출판사 등록정보 대조 > 문단 2	1년	기준값	값	2_entification/steps > end_ - 1 <= s_ <= end_ + 1	2_entification/run.py			기준값: 폐업한 해의 앞뒤 1년(번호의 사용 기간과 등록 기간을 비교할 때에도 1년의 차이를 허용함, NR_TOL)
+70	연구 방법 > 출판사 개체화 > 이형 표기 판정 > 문단 2	1권	기준값	값	case_counts.txt > 출판사 개체화: 주기를 근거로 사용한 쌍의 주기 도서 수 최솟값	paper/case_counts.py			기준값: 코드에 하한이 없으며, 주기가 있는 도서가 1권인 쌍에서도 주기를 근거로 사용함
+71	연구 방법 > 출판사 개체화 > 이형 표기 판정 > 문단 2	5권	기준값	값	params.json > evidence_min_books	2_entification/params.json			기준값: 적용하는 방법은 2_entification/README.md의 evidence_min_books에 있으며, 근거마다 5권 이상으로 한정하면 근거가 남지 않는 관계는 데이즈엔터와 동아의 1쌍뿐임(발행자번호 공유 2권, 복수 발행처 기재 4권)
+74	연구 방법 > 출판사 개체화 > 이형 표기 판정 > 문단 2	5권	기준값	값	params.json > evidence_min_books	2_entification/params.json			기준값: 적용하는 방법은 2_entification/README.md의 evidence_min_books에 있음
+75	연구 방법 > 출판사 개체화 > 이형 표기 판정 > 문단 2	1권	기준값	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 병기 창비(창비교육)	paper/case_counts.py			기준값: 코드에 하한이 없으며(병기가 있으면 근거에 기재됨), 병기가 1권인 창비와 창비교육에서도 병기를 근거로 사용함
+76	연구 방법 > 출판사 개체화 > 이형 표기 판정 > 문단 2	10곳	기준값	값	params.json > phone_max_businesses	2_entification/params.json			기준값: 같은 전화번호를 사용하는 서로 다른 사업장명의 수
+79	연구 방법 > 출판사 개체화 > 관계 판정 > 문단 2	5권	기준값	값	params.json > relation_min_books	2_entification/params.json			기준값: 국가서지 LOD 도서 전체에서 출판사에 속한 후보의 도서를 합하여 집계함
+85	연구 방법 > 출판사 개체화 > 출판 그룹 확정 > 문단 2	1개	개체	0인지 확인	tables_1_4.txt > 표 4 > 모출판사가 2개 이상인 출판사	4_analysis_results/python/tables_1_4.py	published_under.md > U10 > publishers_2plus_parents	3_semantic_search/queries/published_under.rq	모출판사가 2개 이상인 출판사가 0
+96	분석 결과 > 출판사 개체화 결과 > 문단 1	1개		비교 제외					표기를 후보로 통합하는 과정의 서술(통합된 후보의 수는 표 1의 105번)
+97	분석 결과 > 출판사 개체화 결과 > 문단 1	1개	개체	0인지 확인	case_counts.txt > 출판사 개체화 결과: 이형 표기 쌍의 두 후보가 다른 발행처 개체인 쌍	paper/case_counts.py	F-3	4_analysis_results/sparql/stage_queries.rq	Python: 서로 다른 발행처 개체에 병합된 이형 표기 쌍이 0, SPARQL: 발행처 개체가 1개가 아닌 후보가 0
+98	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 도서 / 329,613권	329,613권	도서	값	tables_1_4.txt > 표 1 > 대상 도서	4_analysis_results/python/tables_1_4.py	T1-1	4_analysis_results/sparql/stage_queries.rq	
+99	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 도서 / 329,613권	103권	도서	값	tables_1_4.txt > 표 1 > 입력에서 발행처가 없는 도서	4_analysis_results/python/tables_1_4.py	T1-1a	4_analysis_results/sparql/stage_queries.rq	
+100	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 도서 / 329,613권	704권	도서	값	tables_1_4.txt > 표 1 > 연결된 개체가 없는 도서	4_analysis_results/python/tables_1_4.py	T1-1b	4_analysis_results/sparql/stage_queries.rq	
+101	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 값 / 345,500건	345,500건	발행처 값	값	tables_1_4.txt > 표 1 > 입력의 발행처 값	4_analysis_results/python/tables_1_4.py	T1-2	4_analysis_results/sparql/stage_queries.rq	
+102	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 표기 / 27,941개	27,941개	표기	값	tables_1_4.txt > 표 1 > forms 줄	4_analysis_results/python/tables_1_4.py	T1-3	4_analysis_results/sparql/stage_queries.rq	
+103	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 표기 / 27,941개	27,879개	표기	값	tables_1_4.txt > 표 1 > 서로 다른 값	4_analysis_results/python/tables_1_4.py	T1-3a	4_analysis_results/sparql/stage_queries.rq	
+104	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 표기 / 27,941개	62개	표기	값	tables_1_4.txt > 표 1 > 분해하여 얻은 이름	4_analysis_results/python/tables_1_4.py	T1-3b	4_analysis_results/sparql/stage_queries.rq	
+105	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 개체 후보 / 24,831개	24,831개	후보	값	tables_1_4.txt > 표 1 > 후보	4_analysis_results/python/tables_1_4.py	T1-4	4_analysis_results/sparql/stage_queries.rq	
+106	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 개체 후보 / 24,831개	29개	표기	값	tables_1_4.txt > 표 1 > 출판사가 아닌 표기	4_analysis_results/python/tables_1_4.py	T1-4a	4_analysis_results/sparql/stage_queries.rq	
+107	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 개체 후보 / 24,831개	113개	표기	값	tables_1_4.txt > 표 1 > 분해 전의 값	4_analysis_results/python/tables_1_4.py	T1-4b	4_analysis_results/sparql/stage_queries.rq	
+108	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 개체 후보 / 24,831개	5,202개	표기	값	table_notes.txt > 통합된 표기	4_analysis_results/python/table_notes.py	T1-4c	4_analysis_results/sparql/stage_queries.rq	
+109	분석 결과 > 출판사 개체화 결과 > <표 1> 표기 정규화 결과 > 발행처 개체 후보 / 24,831개	2,234개	후보	값	table_notes.txt > 표기가 2개 이상인 후보	4_analysis_results/python/table_notes.py	T1-4d	4_analysis_results/sparql/stage_queries.rq	
+110	분석 결과 > 출판사 개체화 결과 > 문단 3	1개		비교 제외					표를 해석하는 방법의 서술(후보 1개가 여러 자료에 대응할 수 있음)
+111	분석 결과 > 출판사 개체화 결과 > 문단 3	235건	발행처 값	값	case_counts.txt > 출판사 개체화 결과: 다산책방 값	paper/case_counts.py			개별 사례
+112	분석 결과 > 출판사 개체화 결과 > 문단 3	231권	도서	값	case_counts.txt > 출판사 개체화 결과: 다산책방과 다산북스 함께 기재	paper/case_counts.py			개별 사례
+113	분석 결과 > 출판사 개체화 결과 > 문단 3	1개	개체	0인지 확인	case_counts.txt > 출판사 개체화 결과: 이형 표기 쌍의 두 후보가 다른 발행처 개체인 쌍	paper/case_counts.py	F-3	4_analysis_results/sparql/stage_queries.rq	Python: 서로 다른 발행처 개체에 병합된 이형 표기 쌍이 0, SPARQL: 발행처 개체가 1개가 아닌 후보가 0
+114	분석 결과 > 출판사 개체화 결과 > 문단 3	22,904개	개체	값	tables_1_4.txt > 쌍 > 이형 표기 쌍의 연결 요소	4_analysis_results/python/tables_1_4.py	T2-8	4_analysis_results/sparql/stage_queries.rq	표 2의 131번과 같은 수
+115	분석 결과 > 출판사 개체화 결과 > 문단 3	10,006개	개체	값	tables_1_4.txt > 쌍 > 대표 전거가 있는 발행처 개체	4_analysis_results/python/tables_1_4.py	T2-9	4_analysis_results/sparql/stage_queries.rq	
+116	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 자료별 대응 / 단체명 전거	11,412개	후보	값	tables_1_4.txt > 표 2 자료별 대응 > 전거	4_analysis_results/python/tables_1_4.py	T2-1	4_analysis_results/sparql/stage_queries.rq	
+117	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 자료별 대응 / 단체명 전거	10,489개	후보	값	table_2_authority.txt > R9.1이 없는 후보	4_analysis_results/python/table_2_authority.py	T2-1b	4_analysis_results/sparql/stage_queries.rq	대조 단계에서 부여한 전거
+118	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 자료별 대응 / 단체명 전거	923개	후보	값	table_2_authority.txt > 기재된 후보	4_analysis_results/python/table_2_authority.py	T2-1a	4_analysis_results/sparql/stage_queries.rq	발행처 개체 병합 뒤 같은 개체의 전거를 연결(R9.1)
+119	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 발행자번호	15,762개	후보	값	tables_1_4.txt > 표 2 자료별 대응 > 발행자번호, 값과 성분이 1건인 도서	4_analysis_results/python/tables_1_4.py	T2-2	4_analysis_results/sparql/stage_queries.rq	발행처가 1곳만 기재된 도서의 ISBN에서 집계함(모든 도서에서 집계하면 17,540)
+120	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 출판사 등록정보	11,670개	후보	값	tables_1_4.txt > 표 2 자료별 대응 > 등록	4_analysis_results/python/tables_1_4.py	T2-3	4_analysis_results/sparql/stage_queries.rq	
+121	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 대응 없음	5,334개	후보	값	tables_1_4.txt > 표 2 자료별 대응 > 발행자번호, 값과 성분이 1건인 도서 15762 / 대응 없음	4_analysis_results/python/tables_1_4.py	T2-4	4_analysis_results/sparql/stage_queries.rq	병합 뒤 연결한 전거 923개를 포함하여 집계함(제외하고 집계하면 5,860)
+122	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 발행처 유형 / 출판사	14,628개	후보	값	tables_1_4.txt > 표 2 유형 > '출판사'	4_analysis_results/python/tables_1_4.py	T2-5 > 출판사	4_analysis_results/sparql/stage_queries.rq	14,628개 가운데 규칙 R4.2의 361개와 R4.5의 158개는 비고의 3가지 기준에 별도로 기재되지 않음
+123	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 단체 발행	3,352개	후보	값	tables_1_4.txt > 표 2 유형 > '단체 발행'	4_analysis_results/python/tables_1_4.py	T2-5 > 단체 발행	4_analysis_results/sparql/stage_queries.rq	
+124	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 저자 겸 발행	584개	후보	값	tables_1_4.txt > 표 2 유형 > '저자 겸 발행'	4_analysis_results/python/tables_1_4.py	T2-5 > 저자 겸 발행	4_analysis_results/sparql/stage_queries.rq	
+125	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 유형 미정	6,267개	후보	값	tables_1_4.txt > 표 2 유형 > '미정'	4_analysis_results/python/tables_1_4.py	T2-5 > 미정	4_analysis_results/sparql/stage_queries.rq	
+126	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 이형 표기 판정 / 이형 표기	293쌍	쌍	값	table_notes.txt > 표 2 이형 표기 > 나머지	4_analysis_results/python/table_notes.py	T2-6	4_analysis_results/sparql/stage_queries.rq	같은 개체 후보 336쌍에서 출판사명 변경 43쌍을 제외한 쌍
+127	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 이형 표기(출판사명 변경)	43쌍	쌍	값	table_notes.txt > 표 2 이형 표기 > 이전 단체와 이후 단체	4_analysis_results/python/table_notes.py	T2-6a	4_analysis_results/sparql/stage_queries.rq	
+128	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 이형 표기(다른 문자 표기)	1,648쌍	쌍	값	tables_1_4.txt > 쌍 > 대등 표기 후보	4_analysis_results/python/tables_1_4.py	T2-6b	4_analysis_results/sparql/stage_queries.rq	
+129	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 개체 구별	248쌍	쌍	값	tables_1_4.txt > 쌍 > 다른 개체	4_analysis_results/python/tables_1_4.py	T2-6c	4_analysis_results/sparql/stage_queries.rq	
+130	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 관계 판정의 대상	2,212쌍	쌍	값	tables_1_4.txt > 쌍 > 관계 판정 전체 - tables_1_4.txt > 쌍 > 출판 그룹 확정에서 추가한 쌍	4_analysis_results/python/tables_1_4.py	T2-7	4_analysis_results/sparql/stage_queries.rq	Python: 2,251 - 39
+131	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 발행처 개체 병합 / 발행처 개체	22,904개	개체	값	tables_1_4.txt > 쌍 > 이형 표기 쌍의 연결 요소	4_analysis_results/python/tables_1_4.py	T2-8	4_analysis_results/sparql/stage_queries.rq	
+132	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 발행처 개체 병합 / 발행처 개체	3,474개	후보	값	table_notes.txt > 표 2 발행처 개체 > 병합된 후보	4_analysis_results/python/table_notes.py	T2-8a	4_analysis_results/sparql/stage_queries.rq	
+133	분석 결과 > 출판사 개체화 결과 > <표 2> 대조, 이형 표기 판정, 발행처 개체 병합 결과 > 발행처 개체 병합 / 발행처 개체	1,547개	개체	값	table_notes.txt > 표 2 발행처 개체 > 후보가 2개 이상인 발행처 개체	4_analysis_results/python/table_notes.py	T2-8b	4_analysis_results/sparql/stage_queries.rq	
+134	분석 결과 > 출판사 개체화 결과 > 문단 4	39쌍	쌍	값	tables_1_4.txt > 쌍 > 출판 그룹 확정에서 추가한 쌍	4_analysis_results/python/tables_1_4.py	T3-2 > 그룹 확정	4_analysis_results/sparql/stage_queries.rq	표 3 비고의 수와 같음
+135	분석 결과 > 출판사 개체화 결과 > 문단 4	2개		비교 제외					외부 협업 관계의 조건(모출판사가 2개 이상)이며 관계의 수는 표 3의 39쌍임
+136	분석 결과 > 출판사 개체화 결과 > 문단 4	2쌍	쌍	값	case_counts.txt > 출판사 개체화 결과: 한국헤밍웨이의 외부 협업 관계	paper/case_counts.py			개별 사례
+137	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 관계 연결 / 임프린트	900쌍	쌍	값	tables_1_4.txt > 쌍 > 브랜드 → 모출판사	4_analysis_results/python/tables_1_4.py	T3-1 > 브랜드 → 모출판사	4_analysis_results/sparql/stage_queries.rq	
+138	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 계열사	437쌍	쌍	값	tables_1_4.txt > 쌍 > 계열 → 모출판사	4_analysis_results/python/tables_1_4.py	T3-1 > 계열 → 모출판사	4_analysis_results/sparql/stage_queries.rq	
+139	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 계열사(영업 중단)	88쌍	쌍	값	tables_1_4.txt > 쌍 > 계열(영업 중단) → 모출판사	4_analysis_results/python/tables_1_4.py	T3-1 > 계열(영업 중단) → 모출판사	4_analysis_results/sparql/stage_queries.rq	
+140	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 소계	1,425쌍	쌍	값	tables_1_4.txt > 표 3 소계 > 표 3 소계	4_analysis_results/python/tables_1_4.py	T3-1 > 브랜드 → 모출판사 + T3-1 > 계열 → 모출판사 + T3-1 > 계열(영업 중단) → 모출판사	4_analysis_results/sparql/stage_queries.rq	SPARQL: 900 + 437 + 88
+141	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 소계	443쌍	쌍	값	tables_1_4.txt > 표 3 소계 > '주기'	4_analysis_results/python/tables_1_4.py	T3-2 > 주기	4_analysis_results/sparql/stage_queries.rq	
+142	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 소계	433쌍	쌍	값	tables_1_4.txt > 표 3 소계 > '기재나 병기'	4_analysis_results/python/tables_1_4.py	T3-2 > 기재나 병기	4_analysis_results/sparql/stage_queries.rq	
+143	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 소계	510쌍	쌍	값	tables_1_4.txt > 표 3 소계 > '나머지'	4_analysis_results/python/tables_1_4.py	T3-2 > 나머지	4_analysis_results/sparql/stage_queries.rq	Python과 SPARQL 모두 앞의 2가지 근거가 없고 출판 그룹 확정에서 추가하지도 않은 쌍을 집계함(510쌍 모두 발행자번호를 공유하고 7쌍은 등록 전화번호도 일치함)
+144	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 소계	39쌍	쌍	값	tables_1_4.txt > 표 3 소계 > '그룹 확정'	4_analysis_results/python/tables_1_4.py	T3-2 > 그룹 확정	4_analysis_results/sparql/stage_queries.rq	146번의 39쌍과 다른 쌍
+145	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 관계 없음 / 방향 미상 관계	3쌍	쌍	값	tables_1_4.txt > 쌍 > 방향을 결정하지 않은 관계	4_analysis_results/python/tables_1_4.py	T3-3 > 방향을 결정하지 않은 관계	4_analysis_results/sparql/stage_queries.rq	
+146	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 외부 협업 관계	39쌍	쌍	값	tables_1_4.txt > 쌍 > 그룹 외부 연결	4_analysis_results/python/tables_1_4.py	T3-3 > 그룹 외부 연결	4_analysis_results/sparql/stage_queries.rq	144번의 39쌍과 다른 쌍
+147	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 판정 대상 밖	177쌍	쌍	값	tables_1_4.txt > 쌍 > 관계 판정 대상 밖	4_analysis_results/python/tables_1_4.py	T3-3 > 관계 판정 대상 밖	4_analysis_results/sparql/stage_queries.rq	
+148	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 판정 대상 밖	5권	기준값	값	params.json > relation_min_books	2_entification/params.json			기준값: 알고리즘의 규칙 R6.10에 사용함
+149	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 관계 후보에서 제외(단체 발행 포함)	265쌍	쌍	값	tables_1_4.txt > 표 3 소계 > 단체 발행 유형이 포함됨(주기 없음)	4_analysis_results/python/tables_1_4.py	T3-4 > 단체 발행	4_analysis_results/sparql/stage_queries.rq	
+150	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 관계 후보에서 제외(자비 출판 플랫폼)	20쌍	쌍	값	tables_1_4.txt > 표 3 소계 > '관계 후보에서 제외', 'R6.7' + tables_1_4.txt > 표 3 소계 > 한쪽만 자비 출판 플랫폼 목록에 있음	4_analysis_results/python/tables_1_4.py	T3-4 > 자비 출판	4_analysis_results/sparql/stage_queries.rq	Python: 13 + 7
+151	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 관계 후보에서 제외(대체자료 제작 기관)	20쌍	쌍	값	tables_1_4.txt > 표 3 소계 > '관계 후보에서 제외', 'R6.5'	4_analysis_results/python/tables_1_4.py	T3-4 > 대체자료	4_analysis_results/sparql/stage_queries.rq	Python: 15 + 5
+152	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 관계 후보에서 제외(출판 그룹 확정)	228쌍	쌍	값	tables_1_4.txt > 표 3 소계 > '관계 후보에서 제외', 'R6.15' + tables_1_4.txt > 표 3 소계 > '관계 후보에서 제외', 'R6.16'	4_analysis_results/python/tables_1_4.py	T3-4 > 출판 그룹 확정	4_analysis_results/sparql/stage_queries.rq	Python: 사유별 9줄(20 + 208)
+153	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 관계 후보에서 제외(같은 모출판사)	74쌍	쌍	값	tables_1_4.txt > 쌍 > 같은 모출판사	4_analysis_results/python/tables_1_4.py	T3-3 > 같은 모출판사	4_analysis_results/sparql/stage_queries.rq	
+154	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 합계	2,251쌍	판정 줄	값	tables_1_4.txt > 쌍 > 관계 판정 전체	4_analysis_results/python/tables_1_4.py	T3-5	4_analysis_results/sparql/stage_queries.rq	1쌍이 두 판정에 포함되어 고유한 쌍은 2,250
+155	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 합계	2,212쌍	쌍	값	tables_1_4.txt > 쌍 > 관계 판정 전체 - tables_1_4.txt > 쌍 > 출판 그룹 확정에서 추가한 쌍	4_analysis_results/python/tables_1_4.py	T2-7	4_analysis_results/sparql/stage_queries.rq	Python: 2,251 - 39(130번과 같은 수)
+156	분석 결과 > 출판사 개체화 결과 > <표 3> 관계 판정과 출판 그룹 확정 결과 > 합계	39쌍	쌍	값	tables_1_4.txt > 쌍 > 출판 그룹 확정에서 추가한 쌍	4_analysis_results/python/tables_1_4.py	T3-2 > 그룹 확정	4_analysis_results/sparql/stage_queries.rq	144번과 같은 수
+157	분석 결과 > 출판사 개체화 결과 > 문단 5	118건	발행처 값	값	case_counts.txt > 출판사 개체화 결과: 한국문인협회 값	paper/case_counts.py			개별 사례
+158	분석 결과 > 출판사 개체화 결과 > 문단 5	112권	도서	값	case_counts.txt > 출판사 개체화 결과: 한국문인협회와 月刊文學 출판부 함께 기재	paper/case_counts.py			개별 사례
+159	분석 결과 > 출판사 개체화 결과 > 문단 5	25곳	개체	값	tables_1_4.txt > 표 4 > 큰 그룹	4_analysis_results/python/tables_1_4.py	T4-6 > 문학동네	4_analysis_results/sparql/stage_queries.rq	Python과 SPARQL 모두 최상위 모출판사인 문학동네를 포함하여 집계함
+160	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 발행처 개체 / 22,904개	22,904개	개체	값	table_notes.txt > 표 2 발행처 개체 > 후보 24831 발행처 개체	4_analysis_results/python/table_notes.py	T2-8	4_analysis_results/sparql/stage_queries.rq	131번과 같은 수
+161	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 출판 개체 / 14,559개	14,559개	개체	값	tables_1_4.txt > 표 4 > 출판 개체	4_analysis_results/python/tables_1_4.py	T4-4	4_analysis_results/sparql/stage_queries.rq	
+162	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 출판 개체 / 14,559개	2,246개	개체	값	tables_1_4.txt > 표 4 > 구성원	4_analysis_results/python/tables_1_4.py	T4-1	4_analysis_results/sparql/stage_queries.rq	
+163	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 출판 개체 / 14,559개	12,313개	개체	값	tables_1_4.txt > 표 4 > 단일 출판사	4_analysis_results/python/tables_1_4.py	T4-4 - T4-1	4_analysis_results/sparql/stage_queries.rq	SPARQL: 14,559 - 2,246
+164	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 출판 그룹 / 821개	821개	그룹	값	tables_1_4.txt > 표 4 > 그룹	4_analysis_results/python/tables_1_4.py	T4-2	4_analysis_results/sparql/stage_queries.rq	SPARQL은 최상위 모출판사를 집계함(출판 그룹마다 1개)
+165	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 출판 그룹 / 821개	2,246개	개체	값	tables_1_4.txt > 표 4 > 구성원	4_analysis_results/python/tables_1_4.py	T4-1	4_analysis_results/sparql/stage_queries.rq	162번과 같은 수
+166	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 출판 그룹 / 821개	821개	개체	값	tables_1_4.txt > 표 4 > 최상위	4_analysis_results/python/tables_1_4.py	T4-2	4_analysis_results/sparql/stage_queries.rq	
+167	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 출판 그룹 / 821개	525개	개체	값	tables_1_4.txt > 표 4 > '계열사' + tables_1_4.txt > 표 4 > '계열사(중단)'	4_analysis_results/python/tables_1_4.py	T4-3 > 계열사	4_analysis_results/sparql/stage_queries.rq	Python: 437 + 88(모출판사가 아닌 쪽의 개체를 집계한 줄)
+168	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 출판 그룹 / 821개	900개	개체	값	tables_1_4.txt > 표 4 > '임프린트'	4_analysis_results/python/tables_1_4.py	T4-3 > 임프린트	4_analysis_results/sparql/stage_queries.rq	137번은 쌍을, 168번은 개체를 집계함
+169	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 단일 출판사 / 12,313개	12,313개	개체	값	tables_1_4.txt > 표 4 > 단일 출판사	4_analysis_results/python/tables_1_4.py	T4-4 - T4-1	4_analysis_results/sparql/stage_queries.rq	SPARQL: 14,559 - 2,246(163번과 같은 수)
+170	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 기타 발행처 / 8,345개	8,345개	개체	값	tables_1_4.txt > 표 4 > 기타	4_analysis_results/python/tables_1_4.py	T4-5 > 미정 + T4-5 > 단체 발행 + T4-5 > 저자 겸 발행 + T4-5 > 유형이 다른 후보	4_analysis_results/sparql/stage_queries.rq	SPARQL: 4,611 + 3,138 + 527 + 69
+171	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 기타 발행처 / 8,345개	4,611개	개체	값	table_notes.txt > 표 4 기타 발행처의 유형별 수 > '미정'	4_analysis_results/python/table_notes.py	T4-5 > 미정	4_analysis_results/sparql/stage_queries.rq	
+172	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 기타 발행처 / 8,345개	3,138개	개체	값	table_notes.txt > 표 4 기타 발행처의 유형별 수 > '단체 발행'	4_analysis_results/python/table_notes.py	T4-5 > 단체 발행	4_analysis_results/sparql/stage_queries.rq	
+173	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 기타 발행처 / 8,345개	527개	개체	값	table_notes.txt > 표 4 기타 발행처의 유형별 수 > '저자 겸 발행'	4_analysis_results/python/table_notes.py	T4-5 > 저자 겸 발행	4_analysis_results/sparql/stage_queries.rq	
+174	분석 결과 > 출판사 개체화 결과 > <표 4> 출판사 개체화 결과 > 기타 발행처 / 8,345개	69개	개체	값	table_notes.txt > 표 4 기타 발행처의 유형별 수 > '유형이 다른 후보를 병합'	4_analysis_results/python/table_notes.py	T4-5 > 유형이 다른 후보	4_analysis_results/sparql/stage_queries.rq	
+175	분석 결과 > 출판사 개체화 결과 > 문단 6	3,117건	발행처 값	값	case_counts.txt > 출판사 개체화 결과: 병합 후 창비 값	paper/case_counts.py			개별 사례: 2,280 + 683 + 153 + 1
+176	분석 결과 > 출판사 개체화 결과 > 문단 6	4개	후보	값	case_counts.txt > 출판사 개체화 결과: 창비로 병합된 후보	paper/case_counts.py			개별 사례
+177	분석 결과 > 출판사 개체화 결과	1개	후보	값	case_counts.txt > 출판사 개체화 결과: 공백을 제거해 통합된 창작과비평사 후보	paper/case_counts.py			개별 사례
+178	분석 결과 > 출판사 개체화 결과	2개	후보	값	case_counts.txt > 출판사 개체화 결과: 창작과비평사와 한자 독음이 대응한 후보	paper/case_counts.py			개별 사례
+179	분석 결과 > 출판사 개체화 결과	4개	후보	값	case_counts.txt > 출판사 개체화 결과: 창비로 병합된 후보	paper/case_counts.py			개별 사례: 176번과 같은 수
+180	분석 결과 > 출판사 개체화 결과	1개	개체	값	case_counts.txt > 출판사 개체화 결과: 네 후보가 병합된 발행처 개체	paper/case_counts.py			개별 사례
+181	분석 결과 > 출판사 개체화 결과 > 문단 7	2개	관계	0인지 확인	case_counts.txt > 출판사 개체화 결과: 창비 출판 그룹에서 출판 그룹 확정으로 정리한 관계	paper/case_counts.py			개별 사례: 창비 출판 그룹에서 출판 그룹 확정으로 정리한 관계가 0
+182	분석 결과 > 출판사 개체화 결과 > <표 5> 창비 출판 그룹의 판정 근거 > ‘창비’와 ‘창비교육’ / 계열사	88권	도서	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 창비와 창비교육 함께 기재	paper/case_counts.py			개별 사례
+183	분석 결과 > 출판사 개체화 결과 > <표 5> 창비 출판 그룹의 판정 근거	1권	도서	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 병기 창비(창비교육)	paper/case_counts.py			개별 사례
+184	분석 결과 > 출판사 개체화 결과 > <표 5> 창비 출판 그룹의 판정 근거	2003년	연도	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 주식회사창비 인허가 연도	paper/case_counts.py			개별 사례: 출판사 등록정보(저장소에 적재하지 않은 원자료)에서 확인함
+185	분석 결과 > 출판사 개체화 결과 > <표 5> 창비 출판 그룹의 판정 근거	2014년	연도	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 주식회사 창비교육 인허가 연도	paper/case_counts.py			개별 사례: 출판사 등록정보(저장소에 적재하지 않은 원자료)에서 확인함
+186	분석 결과 > 출판사 개체화 결과 > <표 5> 창비 출판 그룹의 판정 근거 > ‘창비’와 ‘토닥스토리’ / 임프린트	2권	도서	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 토닥스토리 주기	paper/case_counts.py			개별 사례
+187	분석 결과 > 출판사 개체화 결과 > <표 5> 창비 출판 그룹의 판정 근거	7권	도서	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 토닥스토리의 창비 발행자번호 도서	paper/case_counts.py			개별 사례
+188	분석 결과 > 출판사 개체화 결과 > <표 5> 창비 출판 그룹의 판정 근거 > ‘창비교육’과 ‘책깃’ / 임프린트	2권	도서	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 책깃 주기	paper/case_counts.py			개별 사례
+189	분석 결과 > 출판사 개체화 결과 > <표 5> 창비 출판 그룹의 판정 근거 > ‘창비’와 ‘부산점자도서관’ / 관계 후보에서 제외	1권	도서	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 부산점자도서관의 창비 발행자번호 도서	paper/case_counts.py			개별 사례
+190	분석 결과 > 출판사 개체화 결과	939건	발행처 값	값	case_counts.txt > <그림 5> 이름에 ‘동아’가 들어간 출판사의 판정 결과: 동아 값	paper/case_counts.py			개별 사례
+191	분석 결과 > 출판사 개체화 결과	20건	발행처 값	값	case_counts.txt > <그림 5> 이름에 ‘동아’가 들어간 출판사의 판정 결과: 동아출판 값	paper/case_counts.py			개별 사례
+192	분석 결과 > 출판사 개체화 결과	3건	등록	값	case_counts.txt > <그림 5> 이름에 ‘동아’가 들어간 출판사의 판정 결과: 등록 도서출판 동아(사업장명과 인허가일로 구분)	paper/case_counts.py			개별 사례: 출판사 등록정보(저장소에 적재하지 않은 원자료)에서 사업장명과 인허가일이 같은 레코드를 1건으로 집계함(레코드마다 집계하면 4건)
+193	분석 결과 > 출판사 개체화 결과	1건	등록	값	case_counts.txt > <그림 5> 이름에 ‘동아’가 들어간 출판사의 판정 결과: 등록 동아출판(주)(사업장명과 인허가일로 구분)	paper/case_counts.py			개별 사례: 출판사 등록정보(저장소에 적재하지 않은 원자료)에서 사업장명과 인허가일이 같은 레코드를 1건으로 집계함(레코드마다 집계하면 2건)
+194	분석 결과 > 출판사 개체화 결과	320건	발행처 값	값	case_counts.txt > <그림 5> 이름에 ‘동아’가 들어간 출판사의 판정 결과: 발해 값	paper/case_counts.py			개별 사례
+195	분석 결과 > 출판사 개체화 결과	434건	발행처 값	값	case_counts.txt > <그림 5> 이름에 ‘동아’가 들어간 출판사의 판정 결과: 동아앤발해 값	paper/case_counts.py			개별 사례
+197	분석 결과 > 출판사 개체화 결과 > 문단 9	5권	기준값	값	params.json > evidence_min_books	2_entification/params.json			기준값: 발행자번호 공유나 복수 발행처 기재를 근거로 사용하는 쌍의 최소 도서 수
+198	분석 결과 > 출판사 개체화 결과 > 문단 9	2권	도서	값	case_counts.txt > 출판사 개체화 결과: 어린이 가문비 도서	paper/case_counts.py			개별 사례
+199	분석 결과 > 출판사 개체화 결과 > 문단 9	269권	도서	값	case_counts.txt > 출판사 개체화 결과: 가문비어린이 도서	paper/case_counts.py			개별 사례
+200	분석 결과 > 출판사 개체화 결과 > 문단 10	2003년	연도	값	case_counts.txt > <표 5> 창비 출판 그룹의 판정 근거: 주식회사창비 인허가 연도	paper/case_counts.py			개별 사례: 출판사 등록정보(저장소에 적재하지 않은 원자료)에서 확인함(184번과 같은 수)
+201	분석 결과 > 출판사 개체화 결과 > 문단 11	3쌍	쌍	값	case_counts.txt > 출판사 개체화 결과: 황금가지, 민음인, 판미동의 방향 미상 관계	paper/case_counts.py	T3-3 > 방향을 결정하지 않은 관계	4_analysis_results/sparql/stage_queries.rq	SPARQL은 방향 미상 관계 전체(3쌍)를 집계하며, Python이 집계한 출판사 3곳 사이의 쌍(3쌍)과 같은 쌍임
+202	분석 결과 > 출판사 개체화 결과 > 문단 11	3쌍	쌍	값	case_counts.txt > 출판사 개체화 결과: 황금가지, 민음인, 판미동의 방향 미상 관계	paper/case_counts.py	T3-3 > 방향을 결정하지 않은 관계	4_analysis_results/sparql/stage_queries.rq	201번과 같은 수
+203	분석 결과 > 출판사 개체화 결과 > 문단 11	2개		비교 제외					모출판사를 정리하는 조건(2개 이상)이며 정리한 결과는 204번에 있음
+204	분석 결과 > 출판사 개체화 결과 > 문단 11	1개	개체	0인지 확인	tables_1_4.txt > 표 4 > 모출판사가 2개 이상인 출판사	4_analysis_results/python/tables_1_4.py	published_under.md > U10 > publishers_2plus_parents	3_semantic_search/queries/published_under.rq	정리한 뒤 모출판사가 2개 이상인 출판사가 0
+205	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 개체의 식별 / 출판사 개체	0개	개체	값			semantic_search_before.md > A4 > publishers	3_semantic_search/queries/semantic_search.rq	개체화 전
+206	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 개체의 식별 / 출판사 개체	22,904개	개체	값	tables_1_4.txt > 쌍 > 이형 표기 쌍의 연결 요소	4_analysis_results/python/tables_1_4.py	semantic_search.md > A4 > publishers	3_semantic_search/queries/semantic_search.rq	표 2의 131번과 같은 수
+207	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 의미 모델의 정의 / 추론된 임프린트와 계열사 클래스	0개	개체	값			semantic_search_before.md > C2 > npub:Imprint + semantic_search_before.md > C2 > npub:Affiliate	3_semantic_search/queries/semantic_search.rq	개체화 전
+208	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 의미 모델의 정의 / 추론된 임프린트와 계열사 클래스	900개	개체	값	tables_1_4.txt > 표 4 > '임프린트'	4_analysis_results/python/tables_1_4.py	semantic_search.md > C2 > npub:Imprint	3_semantic_search/queries/semantic_search.rq	추론: Python은 임프린트로 판정한 쪽의 개체를, SPARQL은 imprintOf의 정의역에서 추론된 클래스의 개체를 집계함
+209	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 의미 모델의 정의 / 추론된 임프린트와 계열사 클래스	525개	개체	값	tables_1_4.txt > 표 4 > '계열사' + tables_1_4.txt > 표 4 > '계열사(중단)'	4_analysis_results/python/tables_1_4.py	semantic_search.md > C2 > npub:Affiliate	3_semantic_search/queries/semantic_search.rq	추론: Python은 계열사로 판정한 쪽의 개체(437 + 88)를, SPARQL은 affiliateOf의 정의역에서 추론된 클래스의 개체를 집계함
+210	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 관계를 통한 연결 / 출판사와 연결된 도서	0권	도서	값			semantic_search_before.md > A2 > books	3_semantic_search/queries/semantic_search.rq	개체화 전
+211	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 관계를 통한 연결 / 출판사와 연결된 도서	328,806권	도서	값	tables_1_4.txt > 표 1 > 연결된 도서	4_analysis_results/python/tables_1_4.py	semantic_search.md > A2 > books	3_semantic_search/queries/semantic_search.rq	
+212	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 출판사 사이의 관계 트리플	0개	트리플	값			semantic_search_before.md > A5 > npub:imprintOf + semantic_search_before.md > A5 > npub:affiliateOf	3_semantic_search/queries/semantic_search.rq	개체화 전
+213	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 출판사 사이의 관계 트리플	900개	트리플	값	tables_1_4.txt > 표 4 > '임프린트'	4_analysis_results/python/tables_1_4.py	semantic_search.md > A5 > npub:imprintOf	3_semantic_search/queries/semantic_search.rq	개체마다 모출판사가 1개이므로 개체의 수와 트리플의 수가 같음(253번)
+214	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 출판사 사이의 관계 트리플	525개	트리플	값	tables_1_4.txt > 표 4 > '계열사' + tables_1_4.txt > 표 4 > '계열사(중단)'	4_analysis_results/python/tables_1_4.py	semantic_search.md > A5 > npub:affiliateOf	3_semantic_search/queries/semantic_search.rq	Python: 437 + 88(개체마다 모출판사가 1개이므로 개체의 수와 트리플의 수가 같음, 253번)
+216	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(1단계) / 출판사 개체에서 도서로 이동	0권	도서	값			semantic_search_before.md > A2 > books	3_semantic_search/queries/semantic_search.rq	개체화 전
+217	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(1단계) / 출판사 개체에서 도서로 이동	328,806권	도서	값	tables_1_4.txt > 표 1 > 연결된 도서	4_analysis_results/python/tables_1_4.py	semantic_search.md > A2 > books	3_semantic_search/queries/semantic_search.rq	211번과 같은 질의
+219	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(2단계) / 저자와 발행처의 고유 쌍	408,496쌍	쌍	값	search_pairs.txt > D4 같은 범위의 문자열 | 저자와 발행처 문자열의 고유 쌍	4_analysis_results/python/search_pairs.py	semantic_search.md > D4 > author_string_pairs	3_semantic_search/queries/semantic_search.rq	개체화 후 저장소에서 출판사 개체와 연결된 발행처 값의 문자열로 쌍을 집계함(개체화 전 저장소 전체에서 집계하면 415,340쌍, D1)
+220	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(2단계) / 저자와 발행처의 고유 쌍	392,548쌍	쌍	값	search_pairs.txt > 저자와 출판사 개체의 고유 쌍	4_analysis_results/python/search_pairs.py	semantic_search.md > D2 > author_publisher_pairs	3_semantic_search/queries/semantic_search.rq	
+221	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 발행처와 주제의 고유 쌍	66,588쌍	쌍	값	search_pairs.txt > D4 같은 범위의 문자열 | 저자와 발행처 문자열의 고유 쌍 408496 | 발행처 문자열과 주제의 고유 쌍	4_analysis_results/python/search_pairs.py	semantic_search.md > D4 > string_kdc_pairs	3_semantic_search/queries/semantic_search.rq	219번과 같은 범위에서 집계함(개체화 전 저장소 전체에서 집계하면 68,184쌍, D1)
+222	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 발행처와 주제의 고유 쌍	59,606쌍	쌍	값	search_pairs.txt > 출판사 개체와 주제의 고유 쌍	4_analysis_results/python/search_pairs.py	semantic_search.md > D2 > publisher_kdc_pairs	3_semantic_search/queries/semantic_search.rq	
+223	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(관계 종류) / 임프린트에서 모출판사를 거쳐 다른 임프린트와 계열사	0쌍	쌍	값			semantic_search_before.md > B1 > pairs	3_semantic_search/queries/semantic_search.rq	개체화 전
+224	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(관계 종류) / 임프린트에서 모출판사를 거쳐 다른 임프린트와 계열사	1,636쌍	쌍	값	search_and_inference.txt > B1 출발 임프린트 453 쌍	4_analysis_results/python/search_and_inference.py	semantic_search.md > B1 > pairs	3_semantic_search/queries/semantic_search.rq	Python 집계는 SPARQL 질의의 정의를 따름
+225	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(관계 종류) / 임프린트에서 모출판사를 거쳐 다른 임프린트와 계열사	24,477권	도서	값	search_and_inference.txt > B1 출발 임프린트 453 쌍 1636 도서	4_analysis_results/python/search_and_inference.py	semantic_search.md > B1 > reached_books	3_semantic_search/queries/semantic_search.rq	Python 집계는 SPARQL 질의의 정의를 따름
+226	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(속성 경로) / 출판사와 그 상위 출판사의 쌍	0쌍	쌍	값			semantic_search_before.md > P1 > ancestor_pairs	3_semantic_search/queries/semantic_search.rq	개체화 전
+227	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(속성 경로) / 출판사와 그 상위 출판사의 쌍	1,724쌍	쌍	값	search_and_inference.txt > P1 상위 출판사와의 쌍	4_analysis_results/python/search_and_inference.py	semantic_search.md > P1 > ancestor_pairs	3_semantic_search/queries/semantic_search.rq	Python 집계는 SPARQL 질의의 정의를 따름
+229	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 탐색(속성 경로) / 출판사와 그 상위 출판사의 쌍	299쌍	쌍	값	search_and_inference.txt > P2 2단계 이상으로만 연결된 쌍	4_analysis_results/python/search_and_inference.py	semantic_search.md > P2 > two_or_more_hop_pairs	3_semantic_search/queries/semantic_search.rq	Python 집계는 SPARQL 질의의 정의를 따름
+230	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 추론(이행 속성) / 상위 출판사의 쌍	0쌍	쌍	값			semantic_search_before.md > G1 > ancestor_pairs	3_semantic_search/queries/semantic_search.rq	개체화 전
+231	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 추론(이행 속성) / 상위 출판사의 쌍	1,724쌍	쌍	값	search_and_inference.txt > P1 상위 출판사와의 쌍	4_analysis_results/python/search_and_inference.py	semantic_search.md > G1 > ancestor_pairs	3_semantic_search/queries/semantic_search.rq	추론: 이행 속성을 반복하여 적용한 쌍을 집계함(Python 집계는 SPARQL 질의의 정의를 따름)
+232	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 추론(속성 사슬) / 상위 출판사와 새로 연결된 도서	0권	도서	값			semantic_search_before.md > C1 > npub:publishedUnder	3_semantic_search/queries/semantic_search.rq	개체화 전
+233	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 추론(속성 사슬) / 상위 출판사와 새로 연결된 도서	44,867권	도서	값	search_and_inference.txt > U2 트리플 59502 도서	4_analysis_results/python/search_and_inference.py	published_under.md > U2 > books	3_semantic_search/queries/published_under.rq	추론: 속성 사슬을 상위 출판사까지 적용하여 집계함(Python 집계는 SPARQL 질의의 정의를 따름)
+234	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 추론(역관계) / 임프린트와 계열사의 역관계 트리플	0개	트리플	값			semantic_search_before.md > C1 > npub:hasImprint + semantic_search_before.md > C1 > npub:hasAffiliate	3_semantic_search/queries/semantic_search.rq	개체화 전
+235	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 추론(역관계) / 임프린트와 계열사의 역관계 트리플	900개	트리플	값	tables_1_4.txt > 표 4 > '임프린트'	4_analysis_results/python/tables_1_4.py	semantic_search.md > C1 > npub:hasImprint	3_semantic_search/queries/semantic_search.rq	추론: Python은 역관계의 원래 관계(imprintOf)를 집계함(213번과 같은 수)
+236	분석 결과 > 시맨틱 검색 평가 > <표 6> 개체화 전과 후의 시맨틱 검색 결과 > 추론(역관계) / 임프린트와 계열사의 역관계 트리플	525개	트리플	값	tables_1_4.txt > 표 4 > '계열사' + tables_1_4.txt > 표 4 > '계열사(중단)'	4_analysis_results/python/tables_1_4.py	semantic_search.md > C1 > npub:hasAffiliate	3_semantic_search/queries/semantic_search.rq	추론: Python은 역관계의 원래 관계(affiliateOf)를 집계함(437 + 88, 214번과 같은 수)
+237	분석 결과 > 시맨틱 검색 평가 > 문단 2	328,806권	도서	값	tables_1_4.txt > 표 1 > 연결된 도서	4_analysis_results/python/tables_1_4.py	semantic_search.md > A2 > books	3_semantic_search/queries/semantic_search.rq	211번과 같은 수
+238	분석 결과 > 시맨틱 검색 평가 > 문단 2	329,613권	도서	값	tables_1_4.txt > 표 1 > 대상 도서	4_analysis_results/python/tables_1_4.py	T1-1	4_analysis_results/sparql/stage_queries.rq	표 1의 98번과 같은 수
+239	분석 결과 > 시맨틱 검색 평가 > 문단 2	103권	도서	값	tables_1_4.txt > 표 1 > 입력에서 발행처가 없는 도서	4_analysis_results/python/tables_1_4.py	T1-1a	4_analysis_results/sparql/stage_queries.rq	표 1의 99번과 같은 수
+240	분석 결과 > 시맨틱 검색 평가 > 문단 2	704권	도서	값	tables_1_4.txt > 표 1 > 연결된 개체가 없는 도서	4_analysis_results/python/tables_1_4.py	T1-1b	4_analysis_results/sparql/stage_queries.rq	표 1의 100번과 같은 수
+241	분석 결과 > 시맨틱 검색 평가 > 문단 2	1개	개체	0인지 확인	tables_1_4.txt > 표 4 > 모출판사가 2개 이상인 출판사	4_analysis_results/python/tables_1_4.py	published_under.md > U10 > publishers_2plus_parents	3_semantic_search/queries/published_under.rq	모출판사가 2개 이상인 출판사가 0이므로 쌍마다 관계 트리플이 1개이며, 표 3의 쌍(900, 437 + 88)과 트리플(900, 525)의 수가 같음
+242	분석 결과 > 시맨틱 검색 평가 > 문단 2	900개	트리플	값	tables_1_4.txt > 표 4 > '임프린트'	4_analysis_results/python/tables_1_4.py	semantic_search.md > A5 > npub:imprintOf	3_semantic_search/queries/semantic_search.rq	213번과 같은 수
+243	분석 결과 > 시맨틱 검색 평가 > 문단 2	525개	트리플	값	tables_1_4.txt > 표 4 > '계열사' + tables_1_4.txt > 표 4 > '계열사(중단)'	4_analysis_results/python/tables_1_4.py	semantic_search.md > A5 > npub:affiliateOf	3_semantic_search/queries/semantic_search.rq	Python: 437 + 88(214번과 같은 수)
+244	분석 결과 > 시맨틱 검색 평가 > 문단 2	437개	쌍	값	tables_1_4.txt > 쌍 > 계열 → 모출판사	4_analysis_results/python/tables_1_4.py	T3-1 > 계열 → 모출판사	4_analysis_results/sparql/stage_queries.rq	표 3의 138번과 같은 수
+245	분석 결과 > 시맨틱 검색 평가 > 문단 2	88개	쌍	값	tables_1_4.txt > 쌍 > 계열(영업 중단) → 모출판사	4_analysis_results/python/tables_1_4.py	T3-1 > 계열(영업 중단) → 모출판사	4_analysis_results/sparql/stage_queries.rq	표 3의 139번과 같은 수
+250	분석 결과 > 시맨틱 검색 평가 > 문단 4	1개	후보	0인지 확인			F-3	4_analysis_results/sparql/stage_queries.rq	발행처 개체가 1개가 아닌 후보가 0이며, 어긋나는 후보가 있을 때 table_notes.py가 출력하는 줄도 결과에 없음
+251	분석 결과 > 시맨틱 검색 평가 > 문단 5	44,867권	도서	값	search_and_inference.txt > U2 트리플 59502 도서	4_analysis_results/python/search_and_inference.py	published_under.md > U2 > books	3_semantic_search/queries/published_under.rq	추론: Python 집계는 SPARQL 질의의 정의를 따름(233번과 같은 수)
+252	분석 결과 > 시맨틱 검색 평가 > 문단 5	787개	개체	값	search_and_inference.txt > U2 트리플 59502 도서 44867 상위 출판사	4_analysis_results/python/search_and_inference.py	published_under.md > U2 > uppers	3_semantic_search/queries/published_under.rq	추론: Python 집계는 SPARQL 질의의 정의를 따름
+253	분석 결과 > 시맨틱 검색 평가 > 문단 5	1개	개체	0인지 확인	tables_1_4.txt > 표 4 > 모출판사가 2개 이상인 출판사	4_analysis_results/python/tables_1_4.py	published_under.md > U10 > publishers_2plus_parents	3_semantic_search/queries/published_under.rq	모출판사가 2개 이상인 출판사가 0
+254	분석 결과 > 시맨틱 검색 평가 > 문단 5	2개		비교 제외					집계 조건(새로 연결된 상위 출판사가 2개 이상)이며 255번의 Python 집계와 SPARQL 집계에 포함됨
+255	분석 결과 > 시맨틱 검색 평가 > 문단 5	11,229권	도서	값	search_and_inference.txt > U4 상위 출판사가 2개 이상인 도서	4_analysis_results/python/search_and_inference.py	published_under.md > U4 > books_2plus	3_semantic_search/queries/published_under.rq	추론: Python 집계는 SPARQL 질의의 정의를 따름
+257	분석 결과 > 시맨틱 검색 평가 > 문단 5	2곳		비교 제외					새로 연결된 상위 출판사가 2개 이상이 되는 이유의 서술
+258	논의 및 결론 > 문단 1	329,613권	도서	값	tables_1_4.txt > 표 1 > 대상 도서	4_analysis_results/python/tables_1_4.py	T1-1	4_analysis_results/sparql/stage_queries.rq	표 1의 98번과 같은 수
+259	논의 및 결론 > 문단 1	27,941개	표기	값	tables_1_4.txt > 표 1 > forms 줄	4_analysis_results/python/tables_1_4.py	T1-3	4_analysis_results/sparql/stage_queries.rq	표 1의 102번과 같은 수
+260	논의 및 결론 > 문단 1	14,559개	개체	값	tables_1_4.txt > 표 4 > 출판 개체	4_analysis_results/python/tables_1_4.py	T4-4	4_analysis_results/sparql/stage_queries.rq	표 4와 같은 수
+261	논의 및 결론 > 문단 1	821개	그룹	값	tables_1_4.txt > 표 4 > 그룹	4_analysis_results/python/tables_1_4.py	T4-2	4_analysis_results/sparql/stage_queries.rq	표 4와 같은 수
+262	논의 및 결론 > 문단 4	2곳		비교 제외					쌍을 의미하는 표현(출판사 2곳이 같은 발행자번호를 사용하였으면)

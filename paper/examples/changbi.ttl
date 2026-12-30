@@ -1,0 +1,167 @@
+@prefix npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#> .
+@prefix nlk: <http://lod.nl.go.kr/resource/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 창비 출판 그룹의 트리플 예시
+# 코드로 생성한 출판사 그래프(publisher_graph.ttl, authority_links.ttl)의 트리플을 그대로 옮김
+
+# 출판사
+#   rdfs:label: 이름
+#   npub:entityId: 병합한 후보의 번호
+#   npub:variantLabel: 발행처 표기
+
+npub:publisher\/E00005 a npub:Publisher ;
+    rdfs:label "창비" ;
+    npub:entityId "E00005" ;
+    npub:entityId "E00048" ;
+    npub:entityId "E00398" ;
+    npub:entityId "E14165" ;
+    npub:variantLabel "創作과 批評社" ;
+    npub:variantLabel "創作과批評社" ;
+    npub:variantLabel "創作과比評社" ;
+    npub:variantLabel "창비" ;
+    npub:variantLabel "창작과 비평사" ;
+    npub:variantLabel "창작과비평사" .
+
+npub:publisher\/E00395 a npub:Publisher ;
+    rdfs:label "창비교육" ;
+    npub:entityId "E00395" ;
+    npub:variantLabel "창비(창비교육)" ;
+    npub:variantLabel "창비교육" .
+
+npub:publisher\/E05028 a npub:Publisher ;
+    rdfs:label "토닥스토리" ;
+    npub:entityId "E05028" ;
+    npub:variantLabel "토닥스토리" .
+
+npub:publisher\/E08886 a npub:Publisher ;
+    rdfs:label "책깃" ;
+    npub:entityId "E08886" ;
+    npub:variantLabel "책깃" .
+
+# 출판사 사이의 관계: 종류와 근거, 직접 연결(npub:affiliateOf, npub:imprintOf)
+
+npub:rel\/R00074 a npub:PublisherRelation ;
+    npub:relSubject npub:publisher\/E00395 ;
+    npub:relObject npub:publisher\/E00005 ;
+    npub:relKind "계열사" ;
+    npub:rule "R6.10" ;
+    npub:relGrade "후보" ;
+    npub:directionBasis "인허가일이 이른 쪽" ;
+    npub:evidence "병기" ;
+    npub:evidence "복수 발행처 기재" ;
+    npub:evidence "발행자번호 공유(대상 도서)" ;
+    npub:evidence "발행자번호 공유(국가서지 LOD 도서 전체)" ;
+    npub:switchYear "2014"^^xsd:gYear ;
+    npub:booksBefore "0"^^xsd:integer .
+npub:publisher\/E00395 npub:affiliateOf npub:publisher\/E00005 .
+
+npub:rel\/R00778 a npub:PublisherRelation ;
+    npub:relSubject npub:publisher\/E05028 ;
+    npub:relObject npub:publisher\/E00005 ;
+    npub:relKind "임프린트" ;
+    npub:rule "R6.11" ;
+    npub:relGrade "후보" ;
+    npub:directionBasis "주기사항 기재" ;
+    npub:evidence "주기사항 기재" ;
+    npub:evidence "발행자번호 공유(대상 도서)" ;
+    npub:evidence "발행자번호 공유(국가서지 LOD 도서 전체)" .
+npub:publisher\/E05028 npub:imprintOf npub:publisher\/E00005 .
+
+npub:rel\/R01094 a npub:PublisherRelation ;
+    npub:relSubject npub:publisher\/E08886 ;
+    npub:relObject npub:publisher\/E00395 ;
+    npub:relKind "임프린트" ;
+    npub:rule "R6.11" ;
+    npub:relGrade "후보" ;
+    npub:directionBasis "주기사항 기재" ;
+    npub:evidence "주기사항 기재" ;
+    npub:evidence "복수 발행처 기재" ;
+    npub:evidence "발행자번호 공유(대상 도서)" ;
+    npub:evidence "발행자번호 공유(국가서지 LOD 도서 전체)" .
+npub:publisher\/E08886 npub:imprintOf npub:publisher\/E00395 .
+
+# 단체명 전거의 연결
+
+npub:authorityLink a owl:ObjectProperty ; rdfs:domain npub:Publisher ; rdfs:label "단체명 전거 연결"@ko ; rdfs:comment "출판사와 국가서지 LOD 단체명 전거 레코드"@ko .
+npub:authorityRecord a owl:ObjectProperty ; rdfs:subPropertyOf npub:authorityLink ; rdfs:label "대표 전거"@ko .
+npub:otherAuthorityRecord a owl:ObjectProperty ; rdfs:subPropertyOf npub:authorityLink ; rdfs:label "나머지 전거"@ko .
+
+npub:publisher\/E00005 npub:authorityRecord nlk:KAB201726366 .
+npub:publisher\/E00005 npub:otherAuthorityRecord nlk:KAB201802458 .
+npub:publisher\/E00395 npub:authorityRecord nlk:KAB201726371 .
+
+# 도서와 출판사의 연결: 발행처 표기마다 도서 1권
+
+npub:stmt\/KMO198303706_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "創作과 批評社" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E00005 .
+nlk:KMO198303706 npub:publisherStatement npub:stmt\/KMO198303706_1_0 .
+nlk:KMO198303706 npub:publisherAgent npub:publisher\/E00005 .
+
+npub:stmt\/KMO198303905_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "創作과批評社" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E00005 .
+nlk:KMO198303905 npub:publisherStatement npub:stmt\/KMO198303905_1_0 .
+nlk:KMO198303905 npub:publisherAgent npub:publisher\/E00005 .
+
+npub:stmt\/KMO200524290_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "創作과比評社" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E00005 .
+nlk:KMO200524290 npub:publisherStatement npub:stmt\/KMO200524290_1_0 .
+nlk:KMO200524290 npub:publisherAgent npub:publisher\/E00005 .
+
+npub:stmt\/KJU200401922_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "창비" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E00005 .
+nlk:KJU200401922 npub:publisherStatement npub:stmt\/KJU200401922_1_0 .
+nlk:KJU200401922 npub:publisherAgent npub:publisher\/E00005 .
+
+npub:stmt\/KJU000005247_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "창작과 비평사" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E00005 .
+nlk:KJU000005247 npub:publisherStatement npub:stmt\/KJU000005247_1_0 .
+nlk:KJU000005247 npub:publisherAgent npub:publisher\/E00005 .
+
+npub:stmt\/KJU000011233_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "창작과비평사" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E00005 .
+nlk:KJU000011233 npub:publisherStatement npub:stmt\/KJU000011233_1_0 .
+nlk:KJU000011233 npub:publisherAgent npub:publisher\/E00005 .
+
+npub:stmt\/KJU202504454_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "창비(창비교육)" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E00395 .
+nlk:KJU202504454 npub:publisherStatement npub:stmt\/KJU202504454_1_0 .
+nlk:KJU202504454 npub:publisherAgent npub:publisher\/E00395 .
+
+npub:stmt\/KJU201507061_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "창비교육" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E00395 .
+nlk:KJU201507061 npub:publisherStatement npub:stmt\/KJU201507061_1_0 .
+nlk:KJU201507061 npub:publisherAgent npub:publisher\/E00395 .
+
+npub:stmt\/KJU202511199_1_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "토닥스토리" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E05028 .
+nlk:KJU202511199 npub:publisherStatement npub:stmt\/KJU202511199_1_0 .
+nlk:KJU202511199 npub:publisherAgent npub:publisher\/E05028 .
+
+npub:stmt\/KMO202602167_2_0 a npub:PublisherStatement ;
+    npub:sourceLiteral "책깃" ;
+    npub:linkGrade "연결" ;
+    npub:resolvedTo npub:publisher\/E08886 .
+nlk:KMO202602167 npub:publisherStatement npub:stmt\/KMO202602167_2_0 .
+nlk:KMO202602167 npub:publisherAgent npub:publisher\/E08886 .
