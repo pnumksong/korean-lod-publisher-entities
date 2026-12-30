@@ -1,0 +1,10 @@
+{
+  "all": [
+    {"property": "kdc", "prefix": "813"},
+    {"property": "year", "from": 2010, "to": 2020},
+    {"any": [
+      {"property": "keyword", "contains": "청소년"},
+      {"property": "publisher", "contains": ["창비", "문학동네"]}
+    ]}
+  ]
+}
