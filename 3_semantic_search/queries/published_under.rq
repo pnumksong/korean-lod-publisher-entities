@@ -1,0 +1,64 @@
+### U1 | 산하 계열사 출판(npub:publishedUnder) 전체(추론): 트리플, 도서, 상위 출판사
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?triples) (COUNT(DISTINCT ?b) AS ?books) (COUNT(DISTINCT ?p) AS ?uppers)
+FROM <http://www.ontotext.com/implicit> WHERE { ?b npub:publishedUnder ?p }
+
+### U2 | 산하 계열사 출판으로 상위 출판사와 새로 연결된 도서(상위 출판사로 해석된 발행처 값이 없음)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?triples) (COUNT(DISTINCT ?b) AS ?books) (COUNT(DISTINCT ?p) AS ?uppers)
+WHERE { ?b npub:publishedUnder ?p .
+  FILTER NOT EXISTS { ?b npub:publisherStatement ?s . ?s npub:resolvedTo ?p ; npub:linkGrade "연결" } }
+
+### U3 | U2의 경로별: 임프린트만(1단계, 2단계 이상), 계열사를 경유함(1단계, 2단계 이상)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?path (COUNT(*) AS ?pairs) (COUNT(DISTINCT ?b) AS ?books)
+WHERE {
+  ?b npub:publishedUnder ?p .
+  FILTER NOT EXISTS { ?b npub:publisherStatement ?s . ?s npub:resolvedTo ?p ; npub:linkGrade "연결" }
+  BIND(EXISTS { ?b npub:publisherStatement ?s1 . ?s1 npub:resolvedTo ?c1 ; npub:linkGrade "연결" . ?c1 npub:imprintOf+ ?p } AS ?imp)
+  BIND(EXISTS { ?b npub:publisherStatement ?s2 . ?s2 npub:resolvedTo ?c2 ; npub:linkGrade "연결" . ?c2 npub:parentPublisher ?p } AS ?one)
+  BIND(CONCAT(IF(?imp, "임프린트만", "계열사를 경유함"), ", ", IF(?one, "1단계", "2단계 이상")) AS ?path)
+}
+GROUP BY ?path ORDER BY ?path
+
+### U4 | 새로 연결된 상위 출판사가 2개 이상인 도서
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?books_2plus) (SUM(?k) AS ?pairs_of_them) (MAX(?k) AS ?max_uppers)
+WHERE {
+  { SELECT ?b (COUNT(DISTINCT ?p) AS ?k)
+    WHERE { ?b npub:publishedUnder ?p .
+      FILTER NOT EXISTS { ?b npub:publisherStatement ?s . ?s npub:resolvedTo ?p ; npub:linkGrade "연결" } }
+    GROUP BY ?b }
+  FILTER(?k >= 2)
+}
+
+### U7 | 발행 주체(publisherAgent)가 명시 관계만인지(추론으로 생긴 트리플 0)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?implicit_agent)
+FROM <http://www.ontotext.com/implicit> WHERE { ?b npub:publisherAgent ?p }
+
+### U8 | 방향을 결정하지 않은 관계: 명시 트리플
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?explicit)
+FROM <http://www.ontotext.com/explicit> WHERE { ?x npub:relatedWithoutDirection ?y }
+
+### U8b | 방향을 결정하지 않은 관계: 추론 포함 트리플, 관계 노드, 관계로 연결된 출판사
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (SUM(?a) AS ?all) (SUM(?n) AS ?nodes) (SUM(?p) AS ?publishers)
+WHERE {
+  { SELECT (COUNT(*) AS ?a) WHERE { ?x npub:relatedWithoutDirection ?y } }
+  UNION { SELECT (COUNT(*) AS ?n) WHERE { ?r a npub:PublisherRelation ; npub:relKind "방향을 결정하지 않은 관계" } }
+  UNION { SELECT (COUNT(DISTINCT ?x) AS ?p) WHERE { ?x npub:relatedWithoutDirection ?y } }
+}
+
+### U9 | 방향을 결정하지 않은 관계의 두 출판사가 임프린트와 계열사 관계로 이미 연결된 수(쌍마다 양쪽 방향을 1번씩 집계함)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?connected_triples)
+WHERE { ?x npub:relatedWithoutDirection ?y .
+  FILTER NOT EXISTS { ?x npub:parentPublisher ?y } FILTER NOT EXISTS { ?y npub:parentPublisher ?x }
+  { ?x npub:ancestorPublisher ?y } UNION { ?x npub:sameGroupAs ?y FILTER(?x != ?y) } }
+
+### U10 | 모출판사가 2개 이상인 출판사
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?publishers_2plus_parents) (MAX(?k) AS ?max_parents)
+WHERE { { SELECT ?c (COUNT(DISTINCT ?p) AS ?k) WHERE { ?c npub:parentPublisher ?p FILTER(?c != ?p) } GROUP BY ?c } FILTER(?k >= 2) }

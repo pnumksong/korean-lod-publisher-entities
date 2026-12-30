@@ -1,0 +1,108 @@
+### Q1 | 출판사 개체에 연결된 후보 번호(npub:entityId)의 수
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?id) AS ?entities)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?p a npub:Publisher ; npub:entityId ?id }
+
+### Q2 | 출판사 수
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?p) AS ?publishers)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?p a npub:Publisher }
+
+### Q3 | 관계 종류별 수(임프린트, 계열사, 계열사(영업 중단))
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?kind (COUNT(?r) AS ?n)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?r a npub:PublisherRelation ; npub:relKind ?kind }
+GROUP BY ?kind ORDER BY ?kind
+
+### Q4 | 출판 그룹(임프린트와 계열사 관계로 연결된 출판사의 집합, 출판사가 1개인 경우도 포함)과 출판사가 2개 이상인 그룹
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?groups) (SUM(IF(?size >= 2, 1, 0)) AS ?groups_2plus) (MAX(?size) AS ?largest)
+FROM <http://www.ontotext.com/explicit>
+WHERE {
+  { SELECT ?root (COUNT(DISTINCT ?p) AS ?size)
+    WHERE {
+      { SELECT ?p (MIN(STR(?q)) AS ?root)
+        WHERE { ?p a npub:Publisher . ?p (npub:imprintOf|npub:affiliateOf|^npub:imprintOf|^npub:affiliateOf)* ?q }
+        GROUP BY ?p }
+    }
+    GROUP BY ?root }
+}
+
+### Q5 | 출판 그룹 크기 상위 10
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?root ?label ?size
+FROM <http://www.ontotext.com/explicit>
+WHERE {
+  { SELECT ?root (COUNT(DISTINCT ?p) AS ?size)
+    WHERE {
+      { SELECT ?p (MIN(STR(?q)) AS ?root)
+        WHERE { ?p a npub:Publisher . ?p (npub:imprintOf|npub:affiliateOf|^npub:imprintOf|^npub:affiliateOf)* ?q }
+        GROUP BY ?p }
+    }
+    GROUP BY ?root }
+  BIND(IRI(?root) AS ?rp)
+  ?rp rdfs:label ?label .
+}
+ORDER BY DESC(?size) ?root LIMIT 10
+
+### Q6 | 출판사에 연결된 발행처 표기(서로 다른 문자열)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?v) AS ?variant_labels)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?p a npub:Publisher ; npub:variantLabel ?v }
+
+### Q7 | 발행처 값 해석(분해한 이름 단위)과 연결 등급
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?grade (COUNT(?s) AS ?statements) (COUNT(DISTINCT ?b) AS ?books)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?b npub:publisherStatement ?s . ?s npub:linkGrade ?grade }
+GROUP BY ?grade
+
+### Q8 | 발행처 값 해석이 있는 도서
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?b) AS ?books)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?b npub:publisherStatement ?s }
+
+### Q9 | 임프린트와 계열사 관계의 방향 근거
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?basis (COUNT(?r) AS ?n)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?r a npub:PublisherRelation ; npub:directionBasis ?basis . FILTER NOT EXISTS { ?r npub:relKind "방향을 결정하지 않은 관계" } }
+GROUP BY ?basis ORDER BY DESC(?n)
+
+### Q10 | 임프린트와 계열사 관계의 근거 종류(근거가 여러 종류인 관계를 종류마다 집계함)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?ev (COUNT(DISTINCT ?r) AS ?n)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?r a npub:PublisherRelation ; npub:evidence ?ev . FILTER NOT EXISTS { ?r npub:relKind "방향을 결정하지 않은 관계" } }
+GROUP BY ?ev ORDER BY DESC(?n)
+
+### Q11 | 임프린트 관계의 하위 출판사(서로 다른 수)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?c) AS ?imprint_children) (COUNT(*) AS ?imprint_lines)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?c npub:imprintOf ?m }
+
+### Q12 | 서로 다른 발행처 표기(원문 값과 분해한 이름의 서로 다른 문자열)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?l) AS ?strings)
+FROM <http://www.ontotext.com/explicit>
+WHERE { { ?s a npub:PublisherStatement ; npub:sourceLiteral ?l } UNION { ?s a npub:PublisherStatement ; npub:valuePart ?l } }
+
+### Q13 | 근거가 주기뿐인 임프린트와 계열사 관계
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?kind (COUNT(?r) AS ?n)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?r a npub:PublisherRelation ; npub:relKind ?kind ; npub:evidence "주기사항 기재" . FILTER NOT EXISTS { ?r npub:evidence ?e . FILTER(?e != "주기사항 기재") } FILTER NOT EXISTS { ?r npub:relKind "방향을 결정하지 않은 관계" } }
+GROUP BY ?kind ORDER BY ?kind
+
+### Q14 | 방향을 결정하지 않은 관계: 관계 노드와 출판사 사이의 명시 트리플
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?r) AS ?nodes) (COUNT(DISTINCT ?t) AS ?explicit_pairs)
+FROM <http://www.ontotext.com/explicit>
+WHERE { { ?r a npub:PublisherRelation ; npub:relKind "방향을 결정하지 않은 관계" } UNION { ?x npub:relatedWithoutDirection ?y . BIND(CONCAT(STR(?x), " ", STR(?y)) AS ?t) } }

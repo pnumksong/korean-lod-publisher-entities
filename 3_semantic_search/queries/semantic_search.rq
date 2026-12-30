@@ -1,0 +1,140 @@
+### M0-1 | 명시 트리플 수
+SELECT (COUNT(*) AS ?n) FROM <http://www.ontotext.com/explicit> WHERE { ?s ?p ?o }
+
+### M0-2 | 전체 트리플 수(추론 포함)
+SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }
+
+### M0-3 | 도서 수(dc:publisher가 있는 주체)와 발행처 값 수
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT (COUNT(DISTINCT ?b) AS ?books) (COUNT(*) AS ?values) FROM <http://www.ontotext.com/explicit> WHERE { ?b dc:publisher ?v }
+
+### A1 | 탐색 1단계 개체화 전: 도서와 발행처를 IRI로 연결하는 트리플
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (SUM(IF(?p = dc:publisher, 1, 0)) AS ?dc_publisher_iri) (SUM(IF(?p != dc:publisher, 1, 0)) AS ?npub_agent)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?b ?p ?o . FILTER(isIRI(?o) && ?p IN (dc:publisher, npub:publisherAgent, npub:publisherAgentCandidate)) }
+
+### A2 | 탐색 1단계: 자동 연결로 출판사 개체와 연결된 도서 수와 연결 수(명시)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?b) AS ?books) (COUNT(*) AS ?links) (COUNT(DISTINCT ?p) AS ?publishers)
+FROM <http://www.ontotext.com/explicit> WHERE { ?b npub:publisherAgent ?p }
+
+### A3 | 탐색 1단계: 후보 연결을 포함하여 출판사 개체와 연결된 도서 수(명시)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?b) AS ?books) (COUNT(DISTINCT ?p) AS ?publishers)
+FROM <http://www.ontotext.com/explicit> WHERE { { ?b npub:publisherAgent ?p } UNION { ?b npub:publisherAgentCandidate ?p } }
+
+### A4 | 출판사 개체, 해석 노드, 관계(명시)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT
+  (SUM(IF(?t = npub:Publisher, 1, 0)) AS ?publishers)
+  (SUM(IF(?t = npub:PublisherStatement, 1, 0)) AS ?statements)
+  (SUM(IF(?t = npub:PublisherRelation, 1, 0)) AS ?relation_nodes)
+FROM <http://www.ontotext.com/explicit> WHERE { ?x a ?t }
+
+### A5 | 출판사 사이의 관계 트리플(명시)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?p (COUNT(*) AS ?n) FROM <http://www.ontotext.com/explicit>
+WHERE { ?a ?p ?c . FILTER(?p IN (npub:imprintOf, npub:affiliateOf)) } GROUP BY ?p ORDER BY ?p
+
+### A6 | 해석 노드의 연결 등급별 수(명시)
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?g (COUNT(*) AS ?n) FROM <http://www.ontotext.com/explicit>
+WHERE { ?s a npub:PublisherStatement ; npub:linkGrade ?g } GROUP BY ?g ORDER BY ?g
+
+### B1 | 관계 종류: 임프린트에서 모출판사를 경유하여 다른 하위 출판사로 연결되는 쌍과 도서 수
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?a) AS ?start_imprints) (COUNT(DISTINCT CONCAT(STR(?a), " ", STR(?c))) AS ?pairs) (COUNT(DISTINCT ?bk) AS ?reached_books)
+WHERE {
+  ?a npub:imprintOf ?par .
+  ?c npub:parentPublisher ?par .
+  FILTER(?c != ?a)
+  OPTIONAL { ?bk npub:publisherAgent ?c . FILTER NOT EXISTS { ?bk npub:publisherAgent ?a } }
+}
+
+### D1 | 탐색 2단계 개체화 전: 저자와 발행처 문자열의 고유 쌍, 발행처 문자열과 주제의 고유 쌍
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX nlon: <http://lod.nl.go.kr/ontology/>
+SELECT (COUNT(DISTINCT CONCAT(STR(?a), "|", STR(?v))) AS ?author_publisher_string_pairs) (COUNT(DISTINCT CONCAT(STR(?v), "|", STR(?k))) AS ?publisher_string_kdc_pairs)
+FROM <http://www.ontotext.com/explicit>
+WHERE { ?b dc:publisher ?v . { ?b dc:creator ?a } UNION { ?b nlon:kdc ?k } }
+
+### D2 | 탐색 2단계 개체화 후: 저자와 출판사 개체의 고유 쌍, 출판사 개체와 주제의 고유 쌍(자동 연결)
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX nlon: <http://lod.nl.go.kr/ontology/>
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT CONCAT(STR(?a), "|", STR(?p))) AS ?author_publisher_pairs) (COUNT(DISTINCT CONCAT(STR(?p), "|", STR(?k))) AS ?publisher_kdc_pairs)
+WHERE { ?s npub:resolvedTo ?p ; npub:linkGrade "연결" . ?b npub:publisherStatement ?s . { ?b dc:creator ?a } UNION { ?b nlon:kdc ?k } }
+
+### D3 | 탐색 2단계 개체화 후(후보 연결까지)
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX nlon: <http://lod.nl.go.kr/ontology/>
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT CONCAT(STR(?a), "|", STR(?p))) AS ?author_publisher_pairs) (COUNT(DISTINCT CONCAT(STR(?p), "|", STR(?k))) AS ?publisher_kdc_pairs)
+WHERE { ?s npub:resolvedTo ?p ; npub:linkGrade ?g . FILTER(?g IN ("연결")) ?b npub:publisherStatement ?s . { ?b dc:creator ?a } UNION { ?b nlon:kdc ?k } }
+
+### D4 | 탐색 2단계 같은 범위의 문자열 기준: 해석 노드가 있는 값만의 저자와 발행처 문자열 쌍, 문자열과 주제 쌍
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX nlon: <http://lod.nl.go.kr/ontology/>
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?grade_set (COUNT(DISTINCT CONCAT(STR(?a), "|", STR(?v))) AS ?author_string_pairs) (COUNT(DISTINCT CONCAT(STR(?v), "|", STR(?k))) AS ?string_kdc_pairs)
+WHERE {
+  VALUES (?grade_set ?ok) { ("연결" "연결") }
+  ?s npub:linkGrade ?ok ; npub:sourceLiteral ?v ; npub:resolvedTo ?p . ?b npub:publisherStatement ?s .
+  { ?b dc:creator ?a } UNION { ?b nlon:kdc ?k }
+} GROUP BY ?grade_set ORDER BY ?grade_set
+
+### P1 | 속성 경로: 모출판사 관계의 모든 단계로 연결된 상위 출판사와의 쌍
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT CONCAT(STR(?x), " ", STR(?r))) AS ?ancestor_pairs) (COUNT(DISTINCT ?x) AS ?descendants) (COUNT(DISTINCT ?r) AS ?ancestors)
+WHERE { ?x npub:parentPublisher+ ?r . FILTER(?x != ?r) }
+
+### P2 | 속성 경로: 2단계 이상으로만 연결된 상위 출판사와의 쌍
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT CONCAT(STR(?x), " ", STR(?r))) AS ?two_or_more_hop_pairs) (COUNT(DISTINCT ?r) AS ?roots)
+WHERE { ?x npub:parentPublisher/npub:parentPublisher+ ?r . FILTER(?x != ?r) FILTER NOT EXISTS { ?x npub:parentPublisher ?r } }
+
+### C1 | 추론: 추론으로 생긴 npub 트리플의 속성별 수
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?p (COUNT(*) AS ?n) FROM <http://www.ontotext.com/implicit>
+WHERE { ?s ?p ?o . FILTER(STRSTARTS(STR(?p), "https://pnumksong.github.io/korean-lod-publisher-entities/ns#")) } GROUP BY ?p ORDER BY ?p
+
+### C2 | 추론: 추론으로 생긴 npub 클래스의 타입 트리플
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT ?t (COUNT(*) AS ?n) FROM <http://www.ontotext.com/implicit>
+WHERE { ?s a ?t . FILTER(STRSTARTS(STR(?t), "https://pnumksong.github.io/korean-lod-publisher-entities/ns#")) } GROUP BY ?t ORDER BY ?t
+
+### C3 | 추론: 속성 사슬로 새로 발행 주체가 된 모출판사의 도서 수
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?b) AS ?books_auto) (COUNT(*) AS ?triples_auto) (COUNT(DISTINCT ?p) AS ?parents_auto)
+FROM <http://www.ontotext.com/implicit> WHERE { ?b npub:publisherAgent ?p }
+
+### C4 | 추론: 후보 연결의 속성 사슬
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(DISTINCT ?b) AS ?books_candidate) (COUNT(*) AS ?triples_candidate)
+FROM <http://www.ontotext.com/implicit> WHERE { ?b npub:publisherAgentCandidate ?p }
+
+### C5 | 추론 전체: 추론으로 생긴 트리플
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT (COUNT(*) AS ?implicit_all)
+  (SUM(IF(?p = rdf:type, 1, 0)) AS ?implicit_type)
+  (SUM(IF(?p = owl:sameAs || ((?p = rdfs:subClassOf || ?p = rdfs:subPropertyOf || ?p = owl:equivalentClass || ?p = owl:equivalentProperty) && ?s = ?o), 1, 0)) AS ?implicit_self_identity)
+FROM <http://www.ontotext.com/implicit> WHERE { ?s ?p ?o }
+
+### G1 | 추론: 상위 출판사(npub:ancestorPublisher)와의 쌍, 모출판사가 아닌 상위 출판사와의 쌍
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?ancestor_pairs) (SUM(IF(?direct, 0, 1)) AS ?inferred_beyond_direct)
+WHERE { { SELECT DISTINCT ?x ?r WHERE { ?x npub:ancestorPublisher ?r . FILTER(?x != ?r) } } BIND(EXISTS { ?x npub:parentPublisher ?r } AS ?direct) }
+
+### G2 | 추론: 같은 출판 그룹(npub:sameGroupAs)의 방향 있는 쌍
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (SUM(IF(?x != ?y, 1, 0)) AS ?same_group_pairs) (SUM(IF(?x = ?y, 1, 0)) AS ?self_triples)
+WHERE { SELECT DISTINCT ?x ?y WHERE { ?x npub:sameGroupAs ?y } }
+
+### G2p | G2와 대조하는 경로 질의: 같은 모출판사를 둔 서로 다른 출판사의 방향 있는 쌍
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+SELECT (COUNT(*) AS ?path_pairs) (SUM(IF(?imp, 1, 0)) AS ?from_imprint_pairs)
+WHERE { { SELECT DISTINCT ?x ?y WHERE { ?x npub:parentPublisher ?p . ?y npub:parentPublisher ?p . FILTER(?x != ?y) } } BIND(EXISTS { ?x npub:imprintOf ?q . ?y npub:parentPublisher ?q } AS ?imp) }

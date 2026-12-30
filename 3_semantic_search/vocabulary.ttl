@@ -1,0 +1,58 @@
+@prefix npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#> .
+@prefix nlk: <http://lod.nl.go.kr/resource/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+<https://pnumksong.github.io/korean-lod-publisher-entities/ns> a owl:Ontology ;
+    rdfs:label "국가서지 LOD 출판사 개체화 연구용 어휘"@ko ;
+    owl:versionInfo "1.0" ;
+    rdfs:comment "dc:publisher 문자열을 변경하지 않고 출판사 개체와 관계를 추가하는 연구용 어휘이며, 관계는 모두 알고리즘의 판정 결과임"@ko .
+
+npub:Publisher a owl:Class ; rdfs:subClassOf foaf:Organization ; rdfs:label "출판사"@ko ;
+    rdfs:comment "같은 출판사로 판정한 후보(이형 표기, 출판사명 변경, 다른 문자 표기)를 병합한 출판사 개체"@ko .
+npub:PublisherStatement a owl:Class ; rdfs:label "발행처 값 해석"@ko ;
+    rdfs:comment "도서의 dc:publisher 값마다 해석한 출판사와 연결 등급을 나타냄(여러 발행처를 나열한 값은 분해한 이름마다 나타냄)"@ko .
+npub:PublisherRelation a owl:Class ; rdfs:label "출판사 관계"@ko ;
+    rdfs:comment "임프린트, 계열사, 방향을 결정하지 않은 관계마다 근거와 속성을 나타냄(방향을 결정하지 않은 관계에서는 relSubject와 relObject의 순서에 의미가 없음)"@ko .
+npub:Imprint a owl:Class ; rdfs:subClassOf npub:Publisher ; rdfs:label "임프린트"@ko .
+npub:Affiliate a owl:Class ; rdfs:subClassOf npub:Publisher ; rdfs:label "계열사"@ko .
+
+npub:publisherAgent a owl:ObjectProperty ; rdfs:range npub:Publisher ; rdfs:label "발행 주체(자동 연결)"@ko ;
+    rdfs:comment "도서를 발행처 값으로 해석된 발행 주체 출판사에 연결함(명시 관계만, 속성 사슬 없음)"@ko .
+npub:publisherAgentCandidate a owl:ObjectProperty ; rdfs:range npub:Publisher ; rdfs:label "발행 주체(후보 연결)"@ko ;
+    owl:propertyChainAxiom ( npub:publisherAgentCandidate npub:imprintOf ) ;
+    rdfs:comment "도서를 발행 주체 출판사에 연결함(표기의 연결 등급이 후보인 연결)"@ko .
+npub:parentPublisher a owl:ObjectProperty ; rdfs:domain npub:Publisher ; rdfs:range npub:Publisher ; rdfs:label "모출판사"@ko .
+npub:publishedUnder a owl:ObjectProperty ; rdfs:range npub:Publisher ; rdfs:label "산하 계열사 출판"@ko ;
+    owl:propertyChainAxiom ( npub:publisherAgent npub:ancestorPublisher ) ;
+    rdfs:comment "도서를 발행 주체 출판사의 상위 출판사에 연결함(임프린트, 계열사, 계열사(영업 중단) 관계의 모든 단계)"@ko .
+npub:imprintOf a owl:ObjectProperty ; rdfs:subPropertyOf npub:parentPublisher ; rdfs:domain npub:Imprint ; rdfs:label "임프린트의 모출판사"@ko .
+npub:affiliateOf a owl:ObjectProperty ; rdfs:subPropertyOf npub:parentPublisher ; rdfs:domain npub:Affiliate ; rdfs:label "계열사의 모출판사"@ko .
+npub:childPublisher a owl:ObjectProperty ; owl:inverseOf npub:parentPublisher ; rdfs:label "하위 출판사"@ko .
+npub:ancestorPublisher a owl:ObjectProperty, owl:TransitiveProperty ; rdfs:domain npub:Publisher ; rdfs:range npub:Publisher ; rdfs:label "상위 출판사"@ko ;
+    rdfs:comment "모출판사 관계를 모든 단계로 확장함(이행 속성, OWL 2 RL prp-trp). parentPublisher는 이행 속성이 아님"@ko .
+npub:parentPublisher rdfs:subPropertyOf npub:ancestorPublisher .
+npub:sameGroupAs a owl:ObjectProperty ; owl:propertyChainAxiom ( npub:parentPublisher npub:childPublisher ) ; rdfs:label "같은 출판 그룹"@ko ;
+    rdfs:comment "같은 모출판사를 둔 출판사를 연결하며, 자기 자신과의 트리플도 생김(속성 사슬, OWL 2 RL prp-spo2)"@ko .
+npub:relatedWithoutDirection a owl:ObjectProperty, owl:SymmetricProperty ; rdfs:domain npub:Publisher ; rdfs:range npub:Publisher ; rdfs:label "방향을 결정하지 않은 관계"@ko ;
+    rdfs:comment "임프린트와 계열사 관계가 순환하여 방향을 결정하지 않은 두 출판사를 연결하며, parentPublisher의 하위 속성이 아니므로 상위 출판사, 같은 출판 그룹, 산하 계열사 출판의 추론에 포함되지 않음"@ko .
+npub:hasImprint a owl:ObjectProperty ; owl:inverseOf npub:imprintOf ; rdfs:subPropertyOf npub:childPublisher ; rdfs:label "임프린트"@ko .
+npub:hasAffiliate a owl:ObjectProperty ; owl:inverseOf npub:affiliateOf ; rdfs:subPropertyOf npub:childPublisher ; rdfs:label "계열사"@ko .
+npub:publisherStatement a owl:ObjectProperty ; rdfs:range npub:PublisherStatement ; rdfs:label "발행처 값 해석"@ko .
+npub:resolvedTo a owl:ObjectProperty ; rdfs:domain npub:PublisherStatement ; rdfs:range npub:Publisher ; rdfs:label "해석된 출판사"@ko .
+npub:relSubject a owl:ObjectProperty ; rdfs:domain npub:PublisherRelation ; rdfs:label "관계의 하위 출판사"@ko .
+npub:relObject a owl:ObjectProperty ; rdfs:domain npub:PublisherRelation ; rdfs:label "관계의 모출판사"@ko .
+npub:sourceLiteral a owl:DatatypeProperty ; rdfs:label "원 문자열"@ko .
+npub:valuePart a owl:DatatypeProperty ; rdfs:label "분해한 이름"@ko .
+npub:linkGrade a owl:DatatypeProperty ; rdfs:label "연결 등급"@ko .
+npub:variantLabel a owl:DatatypeProperty ; rdfs:label "발행처 표기"@ko .
+npub:entityId a owl:DatatypeProperty ; rdfs:label "후보 번호(실행할 때 생성)"@ko .
+npub:relKind a owl:DatatypeProperty ; rdfs:label "관계의 종류"@ko .
+npub:evidence a owl:DatatypeProperty ; rdfs:label "근거의 종류"@ko .
+npub:directionBasis a owl:DatatypeProperty ; rdfs:label "방향 근거"@ko .
+npub:rule a owl:DatatypeProperty ; rdfs:label "규칙"@ko .
+npub:relGrade a owl:DatatypeProperty ; rdfs:label "관계 등급"@ko .
+npub:switchYear a owl:DatatypeProperty ; rdfs:label "전환 연도(인허가 연도)"@ko .
+npub:booksBefore a owl:DatatypeProperty ; rdfs:label "전환 전 도서 수"@ko .
