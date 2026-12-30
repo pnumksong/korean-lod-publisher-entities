@@ -1,0 +1,189 @@
+# 단계 그래프(build_stage_graphs.py)와 출판사 그래프(기본 그래프)를 함께 적재한 저장소에 보내는 질의
+# 머리줄: #@ 번호 | 집계 대상 | 0이어야 하는 질의이면 0
+#@PREFIX
+PREFIX npub: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#>
+PREFIX g: <https://pnumksong.github.io/korean-lod-publisher-entities/ns#graph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+#@ T1-1 | 도서 | 
+SELECT (COUNT(?b) AS ?n) WHERE { GRAPH g:input { ?b npub:prefilterResult "남김" } }
+
+#@ T1-1a | 도서: 발행처 값이 없는 도서 | 
+SELECT (COUNT(?b) AS ?n) WHERE { GRAPH g:input { ?b npub:prefilterResult "남김" ; npub:inputValueCount 0 } }
+
+#@ T1-2 | 발행처 값(입력) | 
+SELECT (SUM(?c) AS ?n) WHERE { GRAPH g:input { ?b npub:prefilterResult "남김" ; npub:inputValueCount ?c } }
+
+#@ T1-2a | 발행처 값(해석 노드의 도서와 순번) | 
+SELECT (COUNT(*) AS ?n) WHERE { SELECT DISTINCT ?b ?v WHERE { GRAPH g:normalization { ?s npub:ofBook ?b ; npub:valueNo ?v } } }
+
+#@ T1-1b | 도서: 출판사가 아닌 발행처 값만 기재된 도서 | 
+SELECT (COUNT(DISTINCT ?b) AS ?n) WHERE { GRAPH g:normalization { ?s npub:ofBook ?b } FILTER NOT EXISTS { GRAPH g:normalization { ?s2 npub:ofBook ?b ; npub:toCandidate ?c } } }
+
+#@ T1-3 | 발행처 표기 | 
+SELECT (COUNT(?f) AS ?n) WHERE { GRAPH g:normalization { ?f a npub:PublisherForm } }
+
+#@ T1-3a | 발행처 표기: 발행처 값에 기재된 문자열 | 
+SELECT (COUNT(DISTINCT ?f) AS ?n) WHERE { GRAPH g:normalization { ?f npub:formText ?t } ?st npub:sourceLiteral ?t }
+
+#@ T1-3b | 발행처 표기: 분해하여 얻은 표기 | 
+SELECT (COUNT(?f) AS ?n) WHERE { GRAPH g:normalization { ?f npub:formText ?t } FILTER NOT EXISTS { ?st npub:sourceLiteral ?t } }
+
+#@ T1-4a | 후보: 출판사가 아닌 발행처 표기 | 
+SELECT (COUNT(DISTINCT ?t) AS ?n) WHERE { GRAPH g:normalization { ?st npub:ofBook ?b } ?st npub:sourceLiteral ?t FILTER NOT EXISTS { GRAPH g:normalization { ?st npub:toCandidate ?c } } }
+
+#@ T1-4b | 후보: 분해한 발행처 값의 문자열 | 
+SELECT (COUNT(?f) AS ?n) WHERE { GRAPH g:normalization { ?f npub:splitKind ?k } FILTER (?k IN ("여러 발행처를 나열한 값", "띄어쓰기로 구분한 값")) }
+
+#@ T1-4 | 발행처 개체 후보 | 
+SELECT (COUNT(DISTINCT ?c) AS ?n) WHERE { GRAPH g:normalization { ?f npub:inCandidate ?c } }
+
+#@ T1-4c | 후보: 통합된 표기 수 | 
+SELECT (SUM(?k) AS ?n) WHERE { SELECT ?c (COUNT(?f) AS ?k) WHERE { GRAPH g:normalization { ?f npub:inCandidate ?c } } GROUP BY ?c HAVING (COUNT(?f) > 1) }
+
+#@ T1-4d | 후보: 통합한 후보 수 | 
+SELECT (COUNT(?c) AS ?n) WHERE { SELECT ?c WHERE { GRAPH g:normalization { ?f npub:inCandidate ?c } } GROUP BY ?c HAVING (COUNT(?f) > 1) }
+
+#@ T2-1 | 단체명 전거 | 
+SELECT (COUNT(?c) AS ?n) WHERE { GRAPH g:authority_registry { ?c npub:authStatus "부여" } }
+
+#@ T2-1a | 단체명 전거: 발행처 개체 병합에서 | 
+SELECT (COUNT(?c) AS ?n) WHERE { GRAPH g:authority_registry { ?c npub:authStatus "부여" ; npub:rule "R9.1" } }
+
+#@ T2-1b | 단체명 전거: 대조에서 | 
+SELECT (COUNT(?c) AS ?n) WHERE { GRAPH g:authority_registry { ?c npub:authStatus "부여" } FILTER NOT EXISTS { GRAPH g:authority_registry { ?c npub:rule "R9.1" } } }
+
+#@ T2-2 | 발행자번호(발행처가 1곳만 기재된 도서의 ISBN) | 
+SELECT (COUNT(DISTINCT ?c) AS ?n) WHERE {
+  { SELECT ?b WHERE { GRAPH g:normalization { ?s npub:ofBook ?b } } GROUP BY ?b HAVING (COUNT(?s) = 1) }
+  GRAPH g:input { ?b npub:isbnRegistrant ?r }
+  GRAPH g:normalization { ?s1 npub:ofBook ?b ; npub:toCandidate ?c } }
+
+#@ T2-3 | 출판사 등록정보 | 
+SELECT (COUNT(DISTINCT ?c) AS ?n) WHERE { GRAPH g:authority_registry { ?c npub:officialRegName ?x } }
+
+#@ T2-4 | 대응 없음 | 
+SELECT (COUNT(?c) AS ?n) WHERE {
+  GRAPH g:authority_registry { ?c a npub:Candidate }
+  MINUS { GRAPH g:authority_registry { ?c npub:authStatus "부여" } }
+  MINUS { GRAPH g:authority_registry { ?c npub:officialRegName ?x } }
+  MINUS {
+    { SELECT ?b WHERE { GRAPH g:normalization { ?s npub:ofBook ?b } } GROUP BY ?b HAVING (COUNT(?s) = 1) }
+    GRAPH g:input { ?b npub:isbnRegistrant ?r }
+    GRAPH g:normalization { ?s1 npub:ofBook ?b ; npub:toCandidate ?c } } }
+
+#@ T2-5 | 발행처 유형(출판사, 단체 발행, 저자 겸 발행, 미정) | 
+SELECT ?k (COUNT(?c) AS ?n) WHERE { GRAPH g:authority_registry { ?c npub:publisherType ?k } } GROUP BY ?k ORDER BY ?k
+
+#@ T2-6 | 이형 표기 | 
+SELECT (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:variant_judgment { ?j npub:judgmentLabel "같은 개체 후보" ; npub:judgmentReason ?k } FILTER (?k != "이전 단체와 이후 단체의 전거") }
+
+#@ T2-6a | 이형 표기(출판사명 변경) | 
+SELECT (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:variant_judgment { ?j npub:judgmentLabel "같은 개체 후보" ; npub:judgmentReason "이전 단체와 이후 단체의 전거" } }
+
+#@ T2-6b | 이형 표기(다른 문자 표기) | 
+SELECT (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:variant_judgment { ?j npub:judgmentLabel "대등 표기 후보" } }
+
+#@ T2-6c | 개체 구별 | 
+SELECT (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:variant_judgment { ?j npub:judgmentLabel "다른 개체" } }
+
+#@ T2-7 | 관계 판정의 대상 | 
+SELECT (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:relation_judgment { ?j npub:judgmentReason ?k } FILTER (?k != "출판 그룹 확정에서 추가한 관계") }
+
+#@ T2-8 | 발행처 개체 | 
+SELECT (COUNT(DISTINCT ?p) AS ?n) WHERE { GRAPH g:entity_merge { ?c npub:mergedInto ?p } }
+
+#@ T2-8a | 발행처 개체: 병합된 후보 수 | 
+SELECT (SUM(?k) AS ?n) WHERE { SELECT ?p (COUNT(?c) AS ?k) WHERE { GRAPH g:entity_merge { ?c npub:mergedInto ?p } } GROUP BY ?p HAVING (COUNT(?c) > 1) }
+
+#@ T2-8b | 발행처 개체: 병합한 발행처 개체 수 | 
+SELECT (COUNT(?p) AS ?n) WHERE { SELECT ?p WHERE { GRAPH g:entity_merge { ?c npub:mergedInto ?p } } GROUP BY ?p HAVING (COUNT(?c) > 1) }
+
+#@ T2-9 | 대표 전거를 결정한 발행처 개체 | 
+SELECT (COUNT(DISTINCT ?p) AS ?n) WHERE { GRAPH g:entity_merge { ?p npub:representativeAuthority ?a } }
+
+#@ T3-1 | 관계 연결(임프린트, 계열사, 계열사(영업 중단)) | 
+SELECT ?k (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:relation_judgment { ?j npub:judgmentLabel ?k } FILTER (?k IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사")) } GROUP BY ?k ORDER BY ?k
+
+#@ T3-2 | 소계의 근거(주기, 기재나 병기, 발행자번호, 그룹 확정) | 
+SELECT ?k (COUNT(DISTINCT ?j) AS ?n) WHERE {
+  GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentReason ?basis }
+  FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사"))
+  BIND (EXISTS { GRAPH g:relation_judgment { ?j npub:evidence "주기사항 기재" } } AS ?note)
+  BIND (EXISTS { GRAPH g:relation_judgment { ?j npub:evidence ?e } FILTER (?e IN ("복수 발행처 기재", "병기")) } AS ?co)
+  BIND (IF(?basis = "출판 그룹 확정에서 추가한 관계", "그룹 확정", IF(?note, "주기", IF(?co, "기재나 병기", "나머지"))) AS ?k) } GROUP BY ?k ORDER BY ?k
+
+#@ T3-3 | 관계 없음(방향 미상, 외부 협업, 판정 대상 밖, 같은 모출판사) | 
+SELECT ?k (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:relation_judgment { ?j npub:judgmentLabel ?k } FILTER (?k IN ("방향을 결정하지 않은 관계", "그룹 외부 연결", "관계 판정 대상 밖", "같은 모출판사")) } GROUP BY ?k ORDER BY ?k
+
+#@ T3-4 | 관계 후보에서 제외(단체 발행, 자비 출판, 대체자료, 출판 그룹 확정) | 
+SELECT ?k (COUNT(DISTINCT ?j) AS ?n) WHERE {
+  GRAPH g:relation_judgment { ?j npub:judgmentLabel "관계 후보에서 제외" ; npub:judgmentRule ?r }
+  OPTIONAL { GRAPH g:relation_judgment { ?j npub:reason ?why } }
+  BIND (IF(?r IN ("R6.15", "R6.16"), "출판 그룹 확정", IF(?r = "R6.5", "대체자료", IF(?r = "R6.7" || ?why = "한쪽만 자비 출판 플랫폼 목록에 있음", "자비 출판", IF(?why = "단체 발행 유형이 포함됨(주기 없음)", "단체 발행", "그 밖")))) AS ?k) } GROUP BY ?k ORDER BY ?k
+
+#@ T3-5 | 합계 | 
+SELECT (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:relation_judgment { ?j a npub:PairJudgment } }
+
+#@ T4-1 | 출판 그룹의 구성원 | 
+SELECT (COUNT(DISTINCT ?p) AS ?n) WHERE {
+  GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentSubject ?a ; npub:judgmentObject ?b } FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사"))
+  GRAPH g:entity_merge { ?a npub:mergedInto ?pa . ?b npub:mergedInto ?pb } VALUES ?side { 1 2 } BIND (IF(?side = 1, ?pa, ?pb) AS ?p) }
+
+#@ T4-2 | 출판 그룹(최상위 모출판사) | 
+SELECT (COUNT(DISTINCT ?pb) AS ?n) WHERE {
+  GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentObject ?b } FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사"))
+  GRAPH g:entity_merge { ?b npub:mergedInto ?pb }
+  FILTER NOT EXISTS { GRAPH g:relation_judgment { ?j2 npub:judgmentLabel ?l2 ; npub:judgmentSubject ?a2 } FILTER (?l2 IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사")) GRAPH g:entity_merge { ?a2 npub:mergedInto ?pb } } }
+
+#@ T4-3 | 출판 그룹: 계열사, 임프린트(하위 출판사 단위) | 
+SELECT ?k (COUNT(DISTINCT ?pa) AS ?n) WHERE {
+  GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentSubject ?a } FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사"))
+  GRAPH g:entity_merge { ?a npub:mergedInto ?pa } BIND (IF(?l = "브랜드 → 모출판사", "임프린트", "계열사") AS ?k) } GROUP BY ?k ORDER BY ?k
+
+#@ T4-4 | 출판 개체 | 
+SELECT (COUNT(DISTINCT ?p) AS ?n) WHERE {
+  { GRAPH g:entity_merge { ?c npub:mergedInto ?p } GRAPH g:authority_registry { ?c npub:publisherType "출판사" } }
+  UNION
+  { GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentSubject|npub:judgmentObject ?c } FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사")) GRAPH g:entity_merge { ?c npub:mergedInto ?p } } }
+
+#@ T4-5 | 기타 발행처(미정, 단체 발행, 저자 겸 발행, 유형이 다른 후보를 병합한 개체) | 
+SELECT ?k (COUNT(?p) AS ?n) WHERE {
+  { SELECT ?p (COUNT(DISTINCT ?t) AS ?nt) (SAMPLE(?t) AS ?t1) WHERE {
+      GRAPH g:entity_merge { ?c npub:mergedInto ?p } GRAPH g:authority_registry { ?c npub:publisherType ?t }
+      MINUS { GRAPH g:entity_merge { ?c2 npub:mergedInto ?p } GRAPH g:authority_registry { ?c2 npub:publisherType "출판사" } }
+      MINUS { GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentSubject|npub:judgmentObject ?c3 } FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사")) GRAPH g:entity_merge { ?c3 npub:mergedInto ?p } }
+    } GROUP BY ?p }
+  BIND (IF(?nt > 1, "유형이 다른 후보", ?t1) AS ?k) } GROUP BY ?k ORDER BY ?k
+
+#@ T4-6 | 가장 큰 출판 그룹의 구성원 | 
+SELECT ?name (COUNT(DISTINCT ?m) AS ?n) WHERE {
+  ?m (npub:imprintOf|npub:affiliateOf)* ?top . FILTER NOT EXISTS { ?top npub:imprintOf|npub:affiliateOf ?u }
+  FILTER EXISTS { ?x npub:imprintOf|npub:affiliateOf ?top } ?top rdfs:label ?name } GROUP BY ?top ?name ORDER BY DESC(?n) LIMIT 1
+
+#@ F-1 | 가 → 나: 표기의 후보가 나 단계에 없음 | 0
+SELECT (COUNT(DISTINCT ?c) AS ?n) WHERE { GRAPH g:normalization { ?f npub:inCandidate ?c } FILTER NOT EXISTS { GRAPH g:authority_registry { ?c a npub:Candidate } } }
+
+#@ F-2 | 준비 → 가: 해석 노드의 도서가 대상 도서에 없음 | 0
+SELECT (COUNT(DISTINCT ?b) AS ?n) WHERE { GRAPH g:normalization { ?s npub:ofBook ?b } FILTER NOT EXISTS { GRAPH g:input { ?b npub:prefilterResult "남김" } } }
+
+#@ F-3 | 나 → 라: 발행처 개체가 1개가 아닌 후보 | 0
+SELECT (COUNT(?c) AS ?n) WHERE { GRAPH g:authority_registry { ?c a npub:Candidate } OPTIONAL { SELECT ?c (COUNT(?p) AS ?k) WHERE { GRAPH g:entity_merge { ?c npub:mergedInto ?p } } GROUP BY ?c } FILTER (!BOUND(?k) || ?k != 1) }
+
+#@ F-4 | 가 → 라 → 출판사 그래프: 해석 노드의 후보가 병합된 개체와 출판사 그래프의 resolvedTo가 다름 | 0
+SELECT (COUNT(?s) AS ?n) WHERE { GRAPH g:normalization { ?s npub:toCandidate ?c } GRAPH g:entity_merge { ?c npub:mergedInto ?p } ?s npub:resolvedTo ?q FILTER (?p != ?q) }
+
+#@ F-5 | 다 → 라: 이형 표기나 개체 구별로 판정한 쌍 가운데 두 후보가 서로 다른 발행처 개체에 병합된 쌍(판정마다 집계함) | 
+SELECT ?k (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:variant_judgment { ?j npub:judgmentLabel ?k ; npub:judgmentSubject ?a ; npub:judgmentObject ?b } GRAPH g:entity_merge { ?a npub:mergedInto ?pa . ?b npub:mergedInto ?pb } FILTER (?pa != ?pb) } GROUP BY ?k ORDER BY ?k
+
+#@ F-6 | 라 → 마, 바: 임프린트나 계열사로 판정한 쌍의 두 후보가 같은 발행처 개체 | 0
+SELECT (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentSubject ?a ; npub:judgmentObject ?b } FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사")) GRAPH g:entity_merge { ?a npub:mergedInto ?p . ?b npub:mergedInto ?p } }
+
+#@ F-7 | 마, 바 → 출판사 그래프: 임프린트나 계열사로 판정한 쌍의 관계가 출판사 그래프에 없음 | 0
+SELECT (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentSubject ?a ; npub:judgmentObject ?b } FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사")) GRAPH g:entity_merge { ?a npub:mergedInto ?pa . ?b npub:mergedInto ?pb } FILTER NOT EXISTS { ?pa npub:imprintOf|npub:affiliateOf ?pb } }
+
+#@ F-8 | 출판사 그래프 → 마, 바: 출판사 그래프의 관계에 대응하는 임프린트나 계열사 판정이 없음 | 0
+SELECT (COUNT(*) AS ?n) WHERE { ?pa npub:imprintOf|npub:affiliateOf ?pb MINUS { GRAPH g:relation_judgment { ?j npub:judgmentLabel ?l ; npub:judgmentSubject ?a ; npub:judgmentObject ?b } FILTER (?l IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사")) GRAPH g:entity_merge { ?a npub:mergedInto ?pa . ?b npub:mergedInto ?pb } } }
+
+#@ F-9 | 바 단계에서 임프린트나 계열사 판정을 변경한 쌍(규칙 R6.15와 R6.16마다 집계함) | 
+SELECT ?r (COUNT(DISTINCT ?j) AS ?n) WHERE { GRAPH g:relation_judgment { ?j npub:previousLabel ?w ; npub:judgmentRule ?r } FILTER (?w IN ("브랜드 → 모출판사", "계열 → 모출판사", "계열(영업 중단) → 모출판사")) } GROUP BY ?r ORDER BY ?r
